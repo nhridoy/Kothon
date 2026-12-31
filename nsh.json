@@ -1,0 +1,86 @@
+{
+  "name": "KotoVox",
+  "id": "com.example.kotovox",
+  "version": "0.1.0",
+  "build": 1,
+  "icon": "assets/app-icon.svg",
+  "dependencies": {
+    "voice-core": {
+      "path": "ext/voice-core"
+    }
+  },
+  "window": {
+    "title": "KotoVox",
+    "defaultSize": { "width": 880, "height": 600 },
+    "minSize": { "width": 720, "height": 500 },
+    "titleBar": {
+      "style": "hidden",
+      "height": 44,
+      "controlsOffset": { "x": 14, "y": 15 }
+    },
+    "backdrop": "sidebar"
+  },
+  "capabilities": {
+    "application": true,
+    "windows": { "overlay": true },
+    "clipboard": true,
+    "network": {
+      "hosts": [
+        "huggingface.co",
+        "*.huggingface.co",
+        "*.hf.co",
+        "updates.example.com"
+      ]
+    },
+    "openUrl": {
+      "schemes": ["https"]
+    }
+  },
+  "updater": {
+    "url": "https://updates.example.com/kotovox/latest.json",
+    "publicKey": "PJSNIDV95arpuBzaRu4anc+sVLteJRYISADlidAHT2U=",
+    "packages": {
+      "roots": ["WjcF99p8+YEZAiuLhFMmjw/8p4scNo8oEldgItHOBKo="]
+    }
+  },
+  "tailwind": {
+    "colors": {
+      "surface": {
+        "light": "#FFFFFF",
+        "dark": "#121214"
+      },
+      "card": {
+        "light": "#F4F4F5",
+        "dark": "#1C1C1F"
+      },
+      "line": {
+        "light": "#E4E4E7",
+        "dark": "#27272A"
+      },
+      "ink": {
+        "light": "#09090B",
+        "dark": "#FAFAFA"
+      },
+      "subtle": {
+        "light": "#71717A",
+        "dark": "#A1A1AA"
+      },
+      "accent": {
+        "light": "#2563EB",
+        "dark": "#3B82F6",
+        "hover-light": "#1D4ED8",
+        "hover-dark": "#2563EB"
+      },
+      "success": "#16A34A",
+      "recording": "#EF4444",
+      "warning": "#D97706"
+    },
+    "radius": {
+      "card": 16,
+      "control": 8
+    },
+    "ease": {
+      "settle": [0.22, 1, 0.36, 1]
+    }
+  }
+}

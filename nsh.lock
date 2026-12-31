@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "voice-core",
+      "version": "0.1.0",
+      "path": "ext/voice-core",
+      "module": "voice-core"
+    }
+  ]
+}

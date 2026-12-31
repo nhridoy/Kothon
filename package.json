@@ -1,0 +1,13 @@
+{
+  "name": "kotovox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-models": "node scripts/sync-models.mjs",
+    "check": "nsh check",
+    "build": "nsh build",
+    "test": "nsh test",
+    "dev": "nsh run"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "nsh-preview",
+  "displayName": "NSH Preview",
+  "description": "Native Shell (NSH) MCP server providing release-matched NSH documentation and live UI preview tools.",
+  "homepage": "https://nsh.dev/docs/mcp/",
+  "repository": "https://github.com/longbridge/nsh",
+  "suggestedPrompts": [
+    "Read the NSH docs overview before designing a screen",
+    "Build an NSH TSX prototype and show it with the preview tool",
+    "Review this NSH screen against the NSH Design Guides"
+  ]
+}

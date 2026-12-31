@@ -1,0 +1,15 @@
+.nsh/
+target/
+node_modules/
+keys/
+dist/
+.env
+.env.local
+.tmp*
+.DS_Store
+*.log
+*.secret
+*.xcodeproj/
+xcuserdata/
+.gradle/
+build/
