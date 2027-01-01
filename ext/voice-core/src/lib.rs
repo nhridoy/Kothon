@@ -41,7 +41,7 @@ const DEFAULT_FREE_MODEL_ID: &str = "en";
 /// Whether premium gating is on. `KOTHON_PREMIUM_ENABLED=false` in `.env`
 /// (or the build environment) turns off premium gating and unlocks all languages.
 fn premium_features_enabled() -> bool {
-    !matches!(option_env!("KOTHON_PREMIUM_ENABLED"), Some("false"))
+    matches!(option_env!("KOTHON_PREMIUM_ENABLED"), Some("true"))
 }
 
 /// What the `voice-core` nshm exports to TSX.
@@ -178,6 +178,8 @@ struct RuntimeState {
     active_model_id: Option<String>,
     recorder: Option<Recorder>,
     pending_progress: Vec<DownloadProgress>,
+    streamed_samples: usize,
+    streamed_text: String,
 }
 
 impl RuntimeState {
@@ -187,6 +189,8 @@ impl RuntimeState {
             active_model_id: None,
             recorder: None,
             pending_progress: Vec::new(),
+            streamed_samples: 0,
+            streamed_text: String::new(),
         }
     }
 }
@@ -559,6 +563,8 @@ fn start_dictation_impl() -> Result<(), CoreError> {
     let recorder = Recorder::start_with_device(mic.as_deref())
         .map_err(|e| CoreError::new("AUDIO_ERROR", e))?;
     guard.recorder = Some(recorder);
+    guard.streamed_samples = 0;
+    guard.streamed_text.clear();
     drop(guard);
     quiet_audio::duck();
     Ok(())
@@ -975,6 +981,51 @@ fn preview_dictation_impl(window_seconds: usize, beam: usize) -> Result<String, 
     transcribe_pcm_with_active_model(&data_dir, &model_id, &pcm, beam)
 }
 
+/// Transcribes the entire active recording for streaming injection while dictating.
+///
+/// Privacy: the snapshot stays in zeroizing memory and is never logged or saved.
+fn transcribe_current_dictation_impl(beam: usize) -> Result<String, CoreError> {
+    let data_dir = resolve_data_dir()?;
+    let (pcm, model_id, total) = {
+        let guard = state()
+            .lock()
+            .map_err(|_| CoreError::new("LOCK_ERROR", "State lock poisoned"))?;
+        let Some(recorder) = guard.recorder.as_ref() else {
+            return Ok(String::new());
+        };
+        let already = guard.streamed_samples;
+        let (pcm, total) = recorder
+            .streaming_snapshot(already)
+            .map_err(|e| CoreError::new("AUDIO_ERROR", e))?;
+        let id = guard
+            .active_model_id
+            .clone()
+            .or_else(license::load_free_model_id)
+            .unwrap_or_else(|| DEFAULT_FREE_MODEL_ID.to_string());
+        (pcm, id, total)
+    };
+    // Keep the streamed sample cursor moving even for silence, so a long pause
+    // does not make every later tick reprocess the same audio.
+    let new_text = if pcm.len() >= 4800 {
+        transcribe_pcm_with_active_model(&data_dir, &model_id, &pcm, beam)?
+    } else {
+        String::new()
+    };
+    let mut guard = state()
+        .lock()
+        .map_err(|_| CoreError::new("LOCK_ERROR", "State lock poisoned"))?;
+    guard.streamed_samples = total;
+    if !new_text.trim().is_empty() {
+        if guard.streamed_text.is_empty() {
+            guard.streamed_text = new_text.trim().to_string();
+        } else {
+            guard.streamed_text.push(' ');
+            guard.streamed_text.push_str(new_text.trim());
+        }
+    }
+    Ok(guard.streamed_text.clone())
+}
+
 fn input_level_impl() -> Result<f64, CoreError> {
     let guard = state()
         .lock()
@@ -996,6 +1047,10 @@ fn cancel_dictation_impl() -> Result<(), CoreError> {
         .take();
     if let Some(recorder) = rec {
         recorder.cancel();
+    }
+    if let Ok(mut guard) = state().lock() {
+        guard.streamed_samples = 0;
+        guard.streamed_text.clear();
     }
     quiet_audio::restore();
     Ok(())
@@ -1123,6 +1178,25 @@ fn set_input_device_impl(name: Option<String>) -> Result<(), CoreError> {
         .lock()
         .map_err(|_| CoreError::new("LOCK_ERROR", "State lock poisoned"))?;
     *guard = cleaned;
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn set_tray_only_mode_impl(enabled: bool) -> Result<(), CoreError> {
+    use cocoa::appkit::{NSApp, NSApplication, NSApplicationActivationPolicy};
+    unsafe {
+        let app = NSApp();
+        if enabled {
+            app.setActivationPolicy_(NSApplicationActivationPolicy::NSApplicationActivationPolicyAccessory);
+        } else {
+            app.setActivationPolicy_(NSApplicationActivationPolicy::NSApplicationActivationPolicyRegular);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn set_tray_only_mode_impl(_enabled: bool) -> Result<(), CoreError> {
     Ok(())
 }
 
@@ -1302,6 +1376,11 @@ impl VoiceCore {
         Ok(())
     }
 
+    /// Switches the macOS activation policy so a tray-only app has no Dock icon.
+    pub fn set_tray_only_mode(enabled: bool) -> Result<(), CoreError> {
+        set_tray_only_mode_impl(enabled)
+    }
+
     /// Returns info about a kept failed recording, loading it from disk if allowed.
     pub fn get_recovery() -> Result<Option<RecoveryInfo>, CoreError> {
         get_recovery_impl()
@@ -1399,6 +1478,28 @@ impl VoiceCore {
                 }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     return Err(CoreError::new("THREAD_ERROR", "Preview worker exited"));
+                }
+            }
+        }
+    }
+
+    /// Transcribes the whole active recording with `beam` for streaming injection while dictating.
+    pub async fn transcribe_current_dictation(
+        beam: u32,
+    ) -> Result<String, CoreError> {
+        let beam = (beam as usize).clamp(1, 8);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(transcribe_current_dictation_impl(beam));
+        });
+        loop {
+            match rx.try_recv() {
+                Ok(res) => return res,
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    timer(std::time::Duration::from_millis(25)).await;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    return Err(CoreError::new("THREAD_ERROR", "Streaming worker exited"));
                 }
             }
         }

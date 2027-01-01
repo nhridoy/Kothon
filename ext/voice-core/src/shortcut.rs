@@ -58,11 +58,24 @@ pub fn take_events() -> Vec<ShortcutEvent> {
 ///
 /// Returns `false` when the system refused the shortcut or the platform is unsupported.
 pub fn start(shortcut: &str) -> Result<bool, CoreError> {
-    let parsed = Shortcut::parse(shortcut, cfg!(target_os = "macos"))
+    let trimmed = shortcut.trim();
+    if is_modifier_only(trimmed) {
+        imp::stop();
+        clear_events();
+        return Ok(imp::start_modifier(trimmed));
+    }
+    let parsed = Shortcut::parse(trimmed, cfg!(target_os = "macos"))
         .map_err(|e| CoreError::new("INVALID_SHORTCUT", e.to_string()))?;
     imp::stop();
     clear_events();
     Ok(imp::start(parsed))
+}
+
+fn is_modifier_only(shortcut: &str) -> bool {
+    matches!(
+        shortcut.to_ascii_lowercase().as_str(),
+        "ctrl" | "control" | "alt" | "option" | "opt" | "shift" | "meta" | "cmd" | "command" | "super" | "win"
+    )
 }
 
 /// Stops native shortcut detection and drops pending events.
@@ -185,6 +198,8 @@ mod imp {
 
     static HOT_KEY: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
     static HANDLER_INSTALLED: AtomicBool = AtomicBool::new(false);
+    static MOD_RUNNING: AtomicBool = AtomicBool::new(false);
+    static MOD_THREAD: std::sync::Mutex<Option<std::thread::JoinHandle<()>>> = std::sync::Mutex::new(None);
 
     /// A hot key was pressed or released, on the main thread.
     unsafe extern "C" fn on_hot_key(
@@ -284,7 +299,70 @@ mod imp {
         true
     }
 
+    pub fn start_modifier(name: &str) -> bool {
+        stop();
+        let vks = modifier_vks(name);
+        if vks.is_empty() {
+            return false;
+        }
+        MOD_RUNNING.store(true, Ordering::SeqCst);
+        let vks = vks.to_vec();
+        match std::thread::Builder::new()
+            .name("kothon-modifier-shortcut".to_string())
+            .spawn(move || {
+                let mut was_down = false;
+                while MOD_RUNNING.load(Ordering::SeqCst) {
+                    let down = vks.iter().any(|&vk| modifier_key_down(vk));
+                    if down && !was_down {
+                        super::push(true);
+                        was_down = true;
+                    } else if !down && was_down {
+                        super::push(false);
+                        was_down = false;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+            })
+        {
+            Ok(handle) => {
+                if let Ok(mut guard) = MOD_THREAD.lock() {
+                    *guard = Some(handle);
+                }
+                true
+            }
+            Err(_) => {
+                MOD_RUNNING.store(false, Ordering::SeqCst);
+                false
+            }
+        }
+    }
+
+    fn modifier_vks(name: &str) -> &'static [u16] {
+        match name.to_ascii_lowercase().as_str() {
+            "ctrl" | "control" => &[59, 62],
+            "alt" | "option" | "opt" => &[58, 61],
+            "shift" => &[56, 60],
+            "meta" | "cmd" | "command" | "super" | "win" => &[55, 54],
+            _ => &[],
+        }
+    }
+
+    fn modifier_key_down(vk: u16) -> bool {
+        #[link(name = "CoreGraphics", kind = "framework")]
+        unsafe extern "C" {
+            fn CGEventSourceKeyState(source: i32, key: u16) -> bool;
+        }
+        // kCGEventSourceStateHIDSystemState == 1
+        unsafe { CGEventSourceKeyState(1, vk) }
+    }
+
     pub fn stop() {
+        MOD_RUNNING.store(false, Ordering::SeqCst);
+        if let Ok(mut guard) = MOD_THREAD.lock() {
+            if let Some(handle) = guard.take() {
+                let _ = handle.join();
+            }
+        }
         let hot_key = HOT_KEY.swap(ptr::null_mut(), Ordering::AcqRel);
         if !hot_key.is_null() {
             // SAFETY: a hot key RegisterEventHotKey gave, unregistered once.
@@ -491,6 +569,52 @@ mod imp {
         }
     }
 
+    pub fn start_modifier(name: &str) -> bool {
+        stop();
+        let Some(vk) = modifier_vk(name) else {
+            return false;
+        };
+        RUNNING.store(true, Ordering::SeqCst);
+        match thread::Builder::new()
+            .name("kothon-modifier-shortcut".to_string())
+            .spawn(move || {
+                let mut was_down = false;
+                while RUNNING.load(Ordering::SeqCst) {
+                    let down = is_down(vk);
+                    if down && !was_down {
+                        super::push(true);
+                        was_down = true;
+                    } else if !down && was_down {
+                        super::push(false);
+                        was_down = false;
+                    }
+                    thread::sleep(Duration::from_millis(10));
+                }
+            })
+        {
+            Ok(handle) => {
+                if let Ok(mut guard) = THREAD.lock() {
+                    *guard = Some(handle);
+                }
+                true
+            }
+            Err(_) => {
+                RUNNING.store(false, Ordering::SeqCst);
+                false
+            }
+        }
+    }
+
+    fn modifier_vk(name: &str) -> Option<i32> {
+        match name.to_ascii_lowercase().as_str() {
+            "ctrl" | "control" => Some(VK_CONTROL),
+            "alt" | "option" | "opt" => Some(VK_MENU),
+            "shift" => Some(VK_SHIFT),
+            "meta" | "cmd" | "command" | "super" | "win" => Some(VK_LWIN),
+            _ => None,
+        }
+    }
+
     pub fn stop() {
         RUNNING.store(false, Ordering::SeqCst);
         if let Ok(mut guard) = THREAD.lock() {
@@ -554,5 +678,26 @@ mod imp {
         false
     }
 
+    pub fn start_modifier(_name: &str) -> bool {
+        false
+    }
+
     pub fn stop() {}
+}
+
+#[cfg(test)]
+mod tests {
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn modifier_shortcut_registers() {
+        assert!(super::imp::start_modifier("Control"));
+        super::imp::stop();
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn modifier_shortcut_registers() {
+        assert!(super::imp::start_modifier("Control"));
+        super::imp::stop();
+    }
 }

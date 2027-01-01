@@ -47,6 +47,7 @@ test("renders Kothon home and switches across all desktop tabs", async () => {
     platform: "macos",
     width: 960,
     height: 700,
+    storage: { "dictation.trayOnly": "false" },
     modules: {
       "voice-core": MOCK_VOICE_CORE,
     },

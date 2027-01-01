@@ -8,6 +8,7 @@
  */
 
 import { Clipboard, signal, Storage } from "nsh";
+import { Window } from "nsh/desktop";
 import { APP_CONFIG } from "../config/app";
 import {
   bridge,
@@ -22,6 +23,7 @@ import {
 } from "../services/bridge";
 import {
   clearDesktopShortcuts,
+  configureTrayOnlyMode,
   getLaunchAtLogin,
   registerDictationShortcut,
   setLaunchAtLogin,
@@ -64,6 +66,7 @@ const HOTKEY_STORAGE_KEY = "dictation.hotkey";
 const HOLD_STORAGE_KEY = "dictation.holdToTalk";
 const DETECTION_SPEED_STORAGE_KEY = "dictation.detectionSpeed";
 const AUTO_PUNCTUATION_STORAGE_KEY = "dictation.autoPunctuation";
+const STREAMING_INJECTION_STORAGE_KEY = "dictation.streamingInjection";
 const CLIPBOARD_FALLBACK_STORAGE_KEY = "dictation.clipboardFallback";
 const SMART_CLEANUP_STORAGE_KEY = "dictation.smartCleanup";
 const AUTO_LANGUAGE_STORAGE_KEY = "dictation.autoLanguage";
@@ -71,6 +74,7 @@ const INPUT_CONDITIONING_STORAGE_KEY = "dictation.inputConditioning";
 const SAVE_FAILED_AUDIO_STORAGE_KEY = "dictation.saveFailedAudio";
 const QUIET_AUDIO_STORAGE_KEY = "dictation.quietAudio";
 const MICROPHONE_STORAGE_KEY = "dictation.microphone";
+const TRAY_ONLY_STORAGE_KEY = "dictation.trayOnly";
 
 export interface DiagnosticEntry {
   time: string;
@@ -100,6 +104,9 @@ export const lastCopied = signal(false);
 // Live preview while listening (in-app only)
 export const livePreview = signal<string>("");
 
+// Streaming text injection while dictating (words appear as spoken).
+export const streamingInjection = signal<boolean>(true);
+
 // Suggested language id when speech does not match the active model pack.
 export const languageSuggestion = signal<string | null>(null);
 
@@ -109,6 +116,17 @@ export const statusNotice = signal<string | null>(null);
 // Failed recording kept for Retry, and the copy popup used when typing fails.
 export const recoveryInfo = signal<RecoveryInfo | null>(null);
 export const deliveryPopup = signal<{ id: number; text: string } | null>(null);
+
+// Small menu-bar panel (click-away to hide).
+export const panelOpen = signal<boolean>(false);
+
+// Whether the main window is currently open.
+export const mainWindowOpen = signal<boolean>(false);
+// Whether the main window is mounted (kept alive across hide/show).
+export const mainWindowMounted = signal<boolean>(false);
+
+// Tray-only mode: keep the app in the menu bar / system tray.
+export const trayOnly = signal<boolean>(true);
 
 // Last 10 timing attempts, kept in memory only (no audio or text).
 export const diagnostics = signal<DiagnosticEntry[]>([]);
@@ -155,6 +173,8 @@ let levelTimer: ReturnType<typeof setInterval> | null = null;
 let maxTimer: ReturnType<typeof setTimeout> | null = null;
 let previewBusy = false;
 let previewGeneration = 0;
+let streamedText = "";
+let streamedAny = false;
 let smoothedLevel = 0;
 let levelPhase = 0;
 /** True while the hold-to-talk button or global hotkey is held down. */
@@ -216,11 +236,33 @@ function desktopCallbacks() {
       void toggleDictation();
     },
     onOpenSettings: () => {
+      mainWindowMounted.set(true);
+      mainWindowOpen.set(true);
       activeTab.set("settings");
+      setTimeout(() => {
+        try {
+          const win = Window.get("main");
+          win?.show();
+          win?.focus();
+        } catch {
+          // The window may still be opening.
+        }
+      }, 0);
     },
     onCheckUpdates: () => {
+      mainWindowMounted.set(true);
+      mainWindowOpen.set(true);
       activeTab.set("settings");
       void checkForUpdates();
+      setTimeout(() => {
+        try {
+          const win = Window.get("main");
+          win?.show();
+          win?.focus();
+        } catch {
+          // Ignore.
+        }
+      }, 0);
     },
     onCopyLastTranscript: () => {
       void copyLatestTranscriptToClipboard();
@@ -231,6 +273,9 @@ function desktopCallbacks() {
       statusNotice.set(
         "Requested Accessibility access. If no prompt appears, enable Kothon in System Settings > Privacy & Security > Accessibility."
       );
+    },
+    onShowPanel: () => {
+      panelOpen.set(!panelOpen());
     },
   };
 }
@@ -331,6 +376,10 @@ export async function initStore(): Promise<void> {
   if (savedAutoPunctuation === "false") {
     autoPunctuation.set(false);
   }
+  const savedStreaming = await loadSetting(STREAMING_INJECTION_STORAGE_KEY);
+  if (savedStreaming === "false") {
+    streamingInjection.set(false);
+  }
   const savedClipboardFallback = await loadSetting(CLIPBOARD_FALLBACK_STORAGE_KEY);
   if (savedClipboardFallback === "false") {
     clipboardFallback.set(false);
@@ -364,6 +413,31 @@ export async function initStore(): Promise<void> {
   refreshEntitlement();
   await refreshPermissions();
   await refreshModels();
+
+  // Auto-download the default free language pack on first run.
+  if (!models().some((m) => m.downloaded)) {
+    const target = APP_CONFIG.DEFAULT_FREE_MODEL_ID;
+    const entry = models().find((m) => m.id === target);
+    if (entry && !entry.downloaded) {
+      void downloadModelById(target);
+    }
+  }
+
+  const savedTrayOnly = await loadSetting(TRAY_ONLY_STORAGE_KEY);
+  if (savedTrayOnly === "true") {
+    trayOnly.set(true);
+  } else if (savedTrayOnly === "false") {
+    trayOnly.set(false);
+  }
+  configureTrayOnlyMode(trayOnly());
+  if (trayOnly()) {
+    mainWindowMounted.set(false);
+    mainWindowOpen.set(false);
+  } else {
+    mainWindowMounted.set(true);
+    mainWindowOpen.set(true);
+  }
+
   await refreshHistoryAndNotes();
   await refreshVocabulary();
   try {
@@ -783,11 +857,37 @@ function schedulePreviewTick(): void {
       previewBusy = true;
       const generation = previewGeneration;
       const active = DETECTION_PRESETS[detectionSpeed()];
-      bridge
-        .previewDictation(active.previewWindowSeconds, active.previewBeam)
+      const runStreaming = streamingInjection();
+      const task = runStreaming
+        ? bridge.transcribeCurrentDictation(active.previewBeam)
+        : bridge.previewDictation(active.previewWindowSeconds, active.previewBeam);
+      task
         .then((text) => {
-          if (dictationPhase() === "listening" && generation === previewGeneration) {
-            livePreview.set(text);
+          if (dictationPhase() !== "listening" || generation !== previewGeneration) return;
+          const current = text.trim();
+          livePreview.set(current);
+          if (runStreaming && current) {
+            let suffix = "";
+            if (!streamedText) {
+              suffix = current;
+            } else if (current.startsWith(streamedText)) {
+              suffix = current.slice(streamedText.length).trimStart();
+            } else {
+              // Fall back to the longest common prefix so we never duplicate.
+              let i = 0;
+              const max = Math.min(streamedText.length, current.length);
+              while (i < max && streamedText.charAt(i) === current.charAt(i)) i += 1;
+              suffix = current.slice(i).trimStart();
+            }
+            if (suffix) {
+              try {
+                bridge.injectText(suffix, clipboardFallback());
+                streamedAny = true;
+              } catch {
+                // Injection failures must not interrupt the recording.
+              }
+            }
+            streamedText = current;
           }
         })
         .catch(() => {
@@ -804,6 +904,8 @@ function schedulePreviewTick(): void {
 function startPreviewLoop(): void {
   stopPreviewLoop();
   livePreview.set("");
+  streamedText = "";
+  streamedAny = false;
   startLevelLoop();
   schedulePreviewTick();
   maxTimer = setTimeout(() => {
@@ -917,8 +1019,27 @@ export async function toggleDictation(): Promise<void> {
       let method: "unicode" | "clipboard" | "preview" = "preview";
       const deliveryStarted = Date.now();
       try {
-        const injected = bridge.injectText(cleaned, clipboardFallback());
-        method = injected.method;
+        if (streamedAny) {
+          // Only type the part that streaming did not already type.
+          let suffix = "";
+          if (cleaned.startsWith(streamedText)) {
+            suffix = cleaned.slice(streamedText.length).trimStart();
+          }
+          if (suffix) {
+            const injected = bridge.injectText(suffix, clipboardFallback());
+            method = injected.method;
+          } else {
+            method = "preview";
+            try {
+              await Clipboard.writeText(cleaned);
+            } catch {
+              // Clipboard is best-effort here.
+            }
+          }
+        } else {
+          const injected = bridge.injectText(cleaned, clipboardFallback());
+          method = injected.method;
+        }
       } catch {
         method = "preview";
         deliveryFailed = true;
@@ -1004,6 +1125,8 @@ export function cancelDictation(): void {
     // Recording state is cleared below either way.
   }
   livePreview.set("");
+  streamedText = "";
+  streamedAny = false;
   dictationPhase.set("idle");
   syncTrayMenu(false, desktopCallbacks());
 }
@@ -1214,6 +1337,14 @@ export async function resetAllSettings(): Promise<void> {
   if (hotkey() !== APP_CONFIG.DEFAULT_HOTKEY) {
     await resetHotkey();
   }
+}
+
+export async function updateTrayOnly(enabled: boolean): Promise<void> {
+  trayOnly.set(enabled);
+  await saveSetting(TRAY_ONLY_STORAGE_KEY, enabled ? "true" : "false");
+  configureTrayOnlyMode(enabled);
+  mainWindowMounted.set(true);
+  mainWindowOpen.set(!enabled);
 }
 
 export async function toggleLaunchAtStartup(enabled: boolean): Promise<void> {

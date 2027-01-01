@@ -60,6 +60,6 @@ fn main() {
         }
     }
 
-    let enabled = value.as_deref().and_then(parse_flag).unwrap_or(true);
+    let enabled = value.as_deref().and_then(parse_flag).unwrap_or(false);
     println!("cargo:rustc-env={key}={}", if enabled { "true" } else { "false" });
 }

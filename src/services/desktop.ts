@@ -25,6 +25,7 @@ export interface DesktopCallbacks {
   onCheckUpdates: () => void;
   onCopyLastTranscript: () => void;
   onFixAccessibility: () => void;
+  onShowPanel: () => void;
 }
 
 export interface ShortcutHandlers {
@@ -33,6 +34,12 @@ export interface ShortcutHandlers {
 }
 
 let activeShortcut: string | null = null;
+
+function isSingleModifierShortcut(shortcut: string): boolean {
+  return /^(ctrl|control|alt|option|opt|shift|meta|cmd|command|super|win)$/i.test(
+    shortcut.trim()
+  );
+}
 let holdShortcut: string | null = null;
 let holdPollTimer: ReturnType<typeof setInterval> | null = null;
 let lastTraySignature: string | null = null;
@@ -80,9 +87,6 @@ function trayOptions(
     tooltip: isListening
       ? `${APP_CONFIG.APP_NAME} — Listening…`
       : `${APP_CONFIG.APP_NAME} — Offline Voice Writing`,
-    onClick: () => {
-      Window.get("main")?.focus();
-    },
     menu: [
       {
         label: isListening ? "Stop Dictation" : "Start Dictation",
@@ -201,7 +205,8 @@ export async function registerDictationShortcut(
     return true;
   }
 
-  if (holdToTalk) {
+  const useNativeListener = holdToTalk || isSingleModifierShortcut(normalized);
+  if (useNativeListener) {
     if (holdShortcut === normalized) return true;
     unregisterNshShortcut();
     await stopHoldShortcut();
@@ -223,7 +228,7 @@ export async function registerDictationShortcut(
       for (const event of events) {
         if (event.pressed) {
           handlers.onPress();
-        } else {
+        } else if (holdToTalk) {
           handlers.onRelease();
         }
       }
@@ -266,6 +271,15 @@ export async function setLaunchAtLogin(enabled: boolean): Promise<boolean> {
   } catch {
     // Unsupported on development runs or some Linux desktops.
     return false;
+  }
+}
+
+export function configureTrayOnlyMode(enabled: boolean): void {
+  if (!isAvailable) return;
+  try {
+    bridge.setTrayOnlyMode(enabled);
+  } catch {
+    // Activation policy is macOS-only; ignore elsewhere.
   }
 }
 

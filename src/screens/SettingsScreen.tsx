@@ -26,6 +26,7 @@ import {
   resetHotkey,
   smartCleanup,
   toggleLaunchAtStartup,
+  trayOnly,
   updateAutoLanguage,
   updateAutoPunctuation,
   updateClipboardFallback,
@@ -38,6 +39,7 @@ import {
   updateSaveFailedAudio,
   updateSmartCleanup,
   updateStatus,
+  updateTrayOnly,
   vocabDraftFrom,
   vocabDraftTo,
   vocabulary,
@@ -234,6 +236,22 @@ export function SettingsScreen() {
               checked={launchAtStartup()}
               onChange={(checked) => void toggleLaunchAtStartup(checked)}
               accessibilityLabel="Launch at startup"
+            />
+          </View>
+
+          <Separator />
+
+          <View class="flex-row items-center justify-between gap-3">
+            <View class="flex-1 gap-0.5">
+              <Text class={`text-sm font-medium ${T.textPrimary}`}>Tray-Only Mode</Text>
+              <Text class={`text-xs leading-5 ${T.textMuted}`}>
+                On: hide the main window and keep Kothon in the menu bar or tray. Use the tray icon or panel to open it. Off: show the main window normally.
+              </Text>
+            </View>
+            <Switch
+              checked={trayOnly()}
+              onChange={(v) => void updateTrayOnly(v)}
+              accessibilityLabel="Tray-only mode"
             />
           </View>
 

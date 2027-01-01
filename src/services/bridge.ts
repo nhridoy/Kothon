@@ -171,6 +171,11 @@ export const bridge = {
     VoiceCore.setQuietAudio(enabled);
   },
 
+  setTrayOnlyMode(enabled: boolean): void {
+    if (typeof VoiceCore.setTrayOnlyMode !== "function") return;
+    VoiceCore.setTrayOnlyMode(enabled);
+  },
+
   async getRecovery(): Promise<RecoveryInfo | null> {
     if (typeof VoiceCore.getRecovery !== "function") return null;
     const info = await VoiceCore.getRecovery();
@@ -210,6 +215,11 @@ export const bridge = {
 
   async previewDictation(windowSeconds = 8, beam = 1): Promise<string> {
     return VoiceCore.previewDictation(windowSeconds, beam);
+  },
+
+  async transcribeCurrentDictation(beam = 1): Promise<string> {
+    if (typeof VoiceCore.transcribeCurrentDictation !== "function") return "";
+    return VoiceCore.transcribeCurrentDictation(beam);
   },
 
   async listTranscripts(): Promise<StoredTranscript[]> {

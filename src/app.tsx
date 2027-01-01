@@ -1,5 +1,6 @@
 import { mount, platform, signal, Text, View, windowSize } from "nsh";
 import {
+  Button,
   createNavStack,
   NavPage,
   NavStack,
@@ -25,7 +26,11 @@ import {
   cancelDictation,
   dictationPhase,
   initStore,
+  mainWindowMounted,
+  mainWindowOpen,
+  panelOpen,
   premiumEnabled,
+  toggleDictation,
   type TabId,
 } from "./state/store";
 import { Icon, iconSvg, type IconName } from "./ui/Icon";
@@ -317,8 +322,6 @@ function MobileShell() {
 }
 
 export function App() {
-  void initStore();
-  configureBackgroundQuitMode();
   const nativeMobile = platform.os === "ios" || platform.os === "android";
 
   if (nativeMobile) return <MobileShell />;
@@ -350,14 +353,33 @@ function placeIndicator(win: WindowRef): void {
 }
 
 mount(() => {
+  void initStore();
+  configureBackgroundQuitMode();
   const nativeMobile = platform.os === "ios" || platform.os === "android";
   const origin = indicatorOrigin();
   return (
     <>
-      <Window id="main" title={APP_CONFIG.APP_NAME}>
+      <Window
+        id="main"
+        title={APP_CONFIG.APP_NAME}
+        open={mainWindowMounted()}
+        closeOnPress={false}
+        onClosePress={() => {
+          mainWindowOpen.set(false);
+          try {
+            Window.get("main")?.hide();
+          } catch {
+            // Ignore.
+          }
+        }}
+        onOpenChange={({ open }) => {
+          if (!open) mainWindowMounted.set(false);
+        }}
+      >
         <App />
       </Window>
       {nativeMobile ? null : (
+        <>
         <Window
           id="voice-indicator"
           title={`${APP_CONFIG.APP_NAME} Voice Input`}
@@ -386,6 +408,53 @@ mount(() => {
         >
           <VoiceIndicator />
         </Window>
+        <Window
+          id="panel"
+          title={APP_CONFIG.APP_NAME}
+          kind="panel"
+          frame="none"
+          transparent
+          shadow
+          level="floating"
+          workspaces="all"
+          taskbar={false}
+          resizable={false}
+          movable={false}
+          minimizable={false}
+          maximizable={false}
+          closable={false}
+          closeOnBlur={true}
+          closeOnEscape={true}
+          sizeToContent={false}
+          defaultSize={{ width: 280, height: 200 }}
+          open={panelOpen()}
+          onOpenChange={({ open }) => panelOpen.set(open)}
+        >
+          <View class="flex-1 flex-col gap-3 p-4">
+            <Text class="text-sm font-semibold">{APP_CONFIG.APP_NAME}</Text>
+            <Text class="text-xs text-subtle-light dark:text-subtle-dark">
+              {dictationPhase() === "listening" ? "Listening…" : "Idle"}
+            </Text>
+            <Button
+              onPress={() => void toggleDictation()}
+              class="rounded-md bg-accent-light dark:bg-accent-dark px-3 py-2"
+            >
+              <Text class="text-xs text-white">
+                {dictationPhase() === "listening" ? "Stop Dictation" : "Start Dictation"}
+              </Text>
+            </Button>
+            <Button
+              onPress={() => {
+                Window.get("main")?.focus();
+                panelOpen.set(false);
+              }}
+              class="rounded-md bg-black/5 dark:bg-white/8 px-3 py-2"
+            >
+              <Text class="text-xs">Expand to full window</Text>
+            </Button>
+          </View>
+        </Window>
+        </>
       )}
     </>
   );

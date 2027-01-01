@@ -222,6 +222,43 @@ impl Recorder {
         Ok((resampled, duration_ms))
     }
 
+    /// Copies and resamples the entire in-memory recording (at 16 kHz) while
+    /// holding the capture lock just long enough to copy the buffer. Used for
+    /// streaming text injection while dictating.
+    pub fn full_snapshot(&self) -> Result<Zeroizing<Vec<f32>>, String> {
+        let (raw, sample_rate) = {
+            let guard = self
+                .buffer
+                .lock()
+                .map_err(|_| "Audio buffer lock poisoned".to_string())?;
+            (
+                Zeroizing::new(guard.samples.clone()),
+                guard.sample_rate,
+            )
+        };
+        Ok(resample_linear(&raw, sample_rate, TARGET_SAMPLE_RATE))
+    }
+
+    /// Copies and resamples the audio recorded since `already_src` source samples,
+    /// for incremental streaming injection. Returns the PCM at 16 kHz plus the
+    /// new total source sample count.
+    pub fn streaming_snapshot(&self, already_src: usize) -> Result<(Zeroizing<Vec<f32>>, usize), String> {
+        let (raw, sample_rate, total) = {
+            let guard = self
+                .buffer
+                .lock()
+                .map_err(|_| "Audio buffer lock poisoned".to_string())?;
+            let start = already_src.min(guard.samples.len());
+            (
+                Zeroizing::new(guard.samples[start..].to_vec()),
+                guard.sample_rate,
+                guard.samples.len(),
+            )
+        };
+        let pcm = resample_linear(&raw, sample_rate, TARGET_SAMPLE_RATE);
+        Ok((pcm, total))
+    }
+
     /// Copies and resamples only the most recent `max_samples` (at 16 kHz) while
     /// holding the capture lock just long enough to copy that tail. Used for the
     /// live preview so long recordings never block capture or the level meter.

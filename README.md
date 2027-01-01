@@ -42,9 +42,12 @@ cargo check --workspace
 cargo test --workspace
 ```
 
-`src/data/models.json` is generated from real Hugging Face metadata (44 language entries, real byte
-sizes and SHA-256 hashes, plus the Silero VAD asset). The free tier is one language (`en`); Pro
-unlocks all packs. No model weights are bundled in the repo or app.
+`src/data/models.json` is generated from real Hugging Face metadata (73 language entries, real byte
+sizes and SHA-256 hashes, plus the Silero VAD asset). All languages are free (no Pro gating);
+no model weights are bundled in the repo or app.
+
+Speech accuracy comes from TinyASR; its authors report these word error rates on FLEURS and
+Common Voice 17: English 7.8% / 13.5%, Bengali 14.4% / 9.9%. Expect more errors with noise.
 
 ## Local history and notes
 
@@ -131,8 +134,8 @@ Copy `.env.example` to `.env` and set the local flag. Real environment variables
 The value is read when the Rust core is built, so rebuild after changing it.
 
 ```bash
-KOTHON_PREMIUM_ENABLED=false   # turn off premium gating: all languages unlocked, Upgrade tab hidden
-KOTHON_PREMIUM_ENABLED=true    # keep Pro gating: one free language, Upgrade tab shown (default)
+KOTHON_PREMIUM_ENABLED=false   # turn off premium gating: all languages unlocked, Upgrade tab hidden (default)
+KOTHON_PREMIUM_ENABLED=true    # keep Pro gating: one free language, Upgrade tab shown
 ```
 
 ### Build and publish an OTA package

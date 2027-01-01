@@ -3,9 +3,9 @@
 This file records exact items that could not be compiled, signed, or runtime-verified on the build
 host. None of these are claimed as working.
 
-Local `.env` sets `KOTHON_PREMIUM_ENABLED=false` for testing: premium gating is off, all languages
-are unlocked, and the Upgrade tab is hidden. Set it to `true` and rebuild the Rust core to restore
-normal Pro gating.
+Premium gating now defaults to off: all languages are unlocked and the Upgrade tab is hidden by
+ default. Set `KOTHON_PREMIUM_ENABLED=true` in `.env` (or the build environment) and rebuild the
+Rust core to restore Pro gating.
 
 ## 1. Production keys, update host, and checkout URL are placeholders
 
