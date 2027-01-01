@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   macos:
-    name: Build (macOS)
+    name: Build (macOS universal)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,18 +35,57 @@ jobs:
             echo "::warning::MACOS_SIGN_IDENTITY not set; producing an ad-hoc signed package."
             nsh package --target macos --arch universal --sign -
           fi
+      - name: Make DMG installer
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version nsh.json)
+          app=".nsh/out/Kothon.app"
+          test -d "$app"
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
+          cp -R "$app" "$stage/Kothon.app"
+          ln -s /Applications "$stage/Applications"
+          dmg=".nsh/out/Kothon-${version}-macos-universal.dmg"
+          rm -f "$dmg"
+          hdiutil create -volname "Kothon" -srcfolder "$stage" -ov -format UDZO "$dmg"
+          if [ -n "${MACOS_SIGN_IDENTITY}" ]; then
+            codesign --force --sign "${MACOS_SIGN_IDENTITY}" "$dmg"
+          fi
+      - name: Stage release files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          version=$(jq -r .version nsh.json)
+          for f in \
+            ".nsh/out/Kothon-${version}-macos-aarch64.tar.gz" \
+            ".nsh/out/Kothon-${version}-macos-x86_64.tar.gz" \
+            ".nsh/out/Kothon-macos.map" \
+            ".nsh/out/Kothon-${version}-macos-universal.dmg"; do
+            test -f "$f"
+            cp "$f" dist/
+          done
+          if [ -f .nsh/out/.nsh-updater.json ]; then
+            cp .nsh/out/.nsh-updater.json dist/
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: kothon-macos
-          path: .nsh/out/*
-      - uses: softprops/action-gh-release@v2
-        if: github.event_name == 'release'
-        with:
-          files: .nsh/out/*
+          path: dist/*
+          if-no-files-found: error
 
   linux:
-    name: Build (Linux)
-    runs-on: ubuntu-latest
+    name: Build (Linux ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -62,19 +101,41 @@ jobs:
       - name: Run tests
         run: nsh test
       - name: Build and package
-        run: nsh package --target linux
+        run: nsh package --target linux --format deb
+      - name: Stage release files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          version=$(jq -r .version nsh.json)
+          case "${{ matrix.arch }}" in
+            x86_64) platform=x86_64; deb_arch=amd64 ;;
+            arm64) platform=aarch64; deb_arch=arm64 ;;
+          esac
+          tar=".nsh/out/Kothon-${version}-linux-${platform}.tar.gz"
+          deb=".nsh/out/kothon_${version}_${deb_arch}.deb"
+          map=".nsh/out/Kothon-linux.map"
+          for f in "$tar" "$deb" "$map"; do
+            test -f "$f"
+          done
+          cp "$tar" "$deb" dist/
+          cp "$map" "dist/Kothon-linux-${{ matrix.arch }}.map"
       - uses: actions/upload-artifact@v4
         with:
-          name: kothon-linux
-          path: .nsh/out/*
-      - uses: softprops/action-gh-release@v2
-        if: github.event_name == 'release'
-        with:
-          files: .nsh/out/*
+          name: kothon-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
 
   windows:
-    name: Build (Windows)
-    runs-on: windows-latest
+    name: Build (Windows ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x86_64
+          - runner: windows-11-arm
+            arch: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -91,6 +152,7 @@ jobs:
           NSH_WINDOWS_CERT_PASSWORD: ${{ secrets.NSH_WINDOWS_CERT_PASSWORD }}
         shell: pwsh
         run: |
+          nsh package --target windows
           if ($env:WINDOWS_CERT_PATH -and (Test-Path $env:WINDOWS_CERT_PATH)) {
             nsh package --target windows --format msix --sign $env:WINDOWS_CERT_PATH
           } elseif ($env:WINDOWS_CERT_PATH) {
@@ -101,13 +163,45 @@ jobs:
             nsh package --target windows --format msix --sign $pfx
           } else {
             Write-Warning "WINDOWS_CERT_PATH not set; producing an unsigned Windows package."
-            nsh package --target windows
+          }
+      - name: Stage release files
+        env:
+          WINDOWS_CERT_PATH: ${{ secrets.WINDOWS_CERT_PATH }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $version = (Get-Content nsh.json -Raw | ConvertFrom-Json).version
+          $arch = "${{ matrix.arch }}"
+          $platform = if ($arch -eq "arm64") { "aarch64" } else { "x86_64" }
+          $zip = ".nsh/out/Kothon-$version-windows-$platform.zip"
+          $setup = ".nsh/out/Kothon-setup.exe"
+          $map = ".nsh/out/Kothon-windows.map"
+          foreach ($f in @($zip, $setup, $map)) {
+            if (-not (Test-Path $f)) { throw "missing release file: $f" }
+          }
+          Copy-Item $zip dist/
+          Copy-Item $setup "dist/Kothon-$version-windows-$arch-setup.exe"
+          Copy-Item $map "dist/Kothon-windows-$arch.map"
+          if ($env:WINDOWS_CERT_PATH -and (Test-Path ".nsh/out/Kothon.msix")) {
+            Copy-Item ".nsh/out/Kothon.msix" "dist/Kothon-$version-windows-$arch.msix"
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: kothon-windows
-          path: .nsh/out/*
-      - uses: softprops/action-gh-release@v2
-        if: github.event_name == 'release'
+          name: kothon-windows-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release assets
+    if: github.event_name == 'release'
+    needs: [macos, linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: .nsh/out/*
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
