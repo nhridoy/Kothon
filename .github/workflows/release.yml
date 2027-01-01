@@ -20,6 +20,10 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
+      - name: Type check
+        run: nsh check
+      - name: Run tests
+        run: nsh test
       - name: Build and package
         env:
           MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
@@ -28,6 +32,7 @@ jobs:
           if [ -n "${MACOS_SIGN_IDENTITY}" ]; then
             nsh package --target macos --arch universal --sign "${MACOS_SIGN_IDENTITY}"
           else
+            echo "::warning::MACOS_SIGN_IDENTITY not set; producing an ad-hoc signed package."
             nsh package --target macos --arch universal --sign -
           fi
       - uses: actions/upload-artifact@v4
@@ -52,6 +57,10 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
+      - name: Type check
+        run: nsh check
+      - name: Run tests
+        run: nsh test
       - name: Build and package
         run: nsh package --target linux
       - uses: actions/upload-artifact@v4
@@ -72,15 +81,26 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
+      - name: Type check
+        run: nsh check
+      - name: Run tests
+        run: nsh test
       - name: Build and package
         env:
           WINDOWS_CERT_PATH: ${{ secrets.WINDOWS_CERT_PATH }}
           NSH_WINDOWS_CERT_PASSWORD: ${{ secrets.NSH_WINDOWS_CERT_PASSWORD }}
         shell: pwsh
         run: |
-          if ($env:WINDOWS_CERT_PATH) {
+          if ($env:WINDOWS_CERT_PATH -and (Test-Path $env:WINDOWS_CERT_PATH)) {
             nsh package --target windows --format msix --sign $env:WINDOWS_CERT_PATH
+          } elseif ($env:WINDOWS_CERT_PATH) {
+            # Secret holds a base64-encoded PFX; decode to a temp file.
+            $bytes = [Convert]::FromBase64String($env:WINDOWS_CERT_PATH)
+            $pfx = Join-Path $env:RUNNER_TEMP "kothon-signing.pfx"
+            [IO.File]::WriteAllBytes($pfx, $bytes)
+            nsh package --target windows --format msix --sign $pfx
           } else {
+            Write-Warning "WINDOWS_CERT_PATH not set; producing an unsigned Windows package."
             nsh package --target windows
           }
       - uses: actions/upload-artifact@v4
