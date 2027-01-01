@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: Build (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.12.0"
+      - name: Build and package
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MACOS_SIGN_IDENTITY}" ]; then
+            nsh package --target macos --arch universal --sign "${MACOS_SIGN_IDENTITY}"
+          else
+            nsh package --target macos --arch universal --sign -
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kothon-macos
+          path: .nsh/out/*
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: .nsh/out/*
+
+  linux:
+    name: Build (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev pkg-config
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.12.0"
+      - name: Build and package
+        run: nsh package --target linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kothon-linux
+          path: .nsh/out/*
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: .nsh/out/*
+
+  windows:
+    name: Build (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.12.0"
+      - name: Build and package
+        env:
+          WINDOWS_CERT_PATH: ${{ secrets.WINDOWS_CERT_PATH }}
+          NSH_WINDOWS_CERT_PASSWORD: ${{ secrets.NSH_WINDOWS_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ($env:WINDOWS_CERT_PATH) {
+            nsh package --target windows --format msix --sign $env:WINDOWS_CERT_PATH
+          } else {
+            nsh package --target windows
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kothon-windows
+          path: .nsh/out/*
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: .nsh/out/*
