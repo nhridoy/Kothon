@@ -97,7 +97,7 @@ const LID_FILENAME = "tinylid.bin.gz";
 
 async function fetchRepoFiles() {
   const res = await fetch(API_URL, {
-    headers: { Accept: "application/json", "User-Agent": "kotovox-sync-models/1.0" },
+    headers: { Accept: "application/json", "User-Agent": "kothon-sync-models/1.0" },
   });
   if (!res.ok) {
     throw new Error(`HuggingFace API returned HTTP ${res.status}`);

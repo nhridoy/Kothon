@@ -6,12 +6,12 @@ You are an autonomous senior Rust + TypeScript systems engineer and product desi
 
 The final product name is not yet decided. Use these placeholder tokens consistently everywhere so renaming later is a single search-and-replace:
 
-- `APP_NAME`: `KotoVox`
-- `APP_SLUG`: `kotovox`
-- `BUNDLE_ID`: `com.example.kotovox`
-- `APP_GROUP`: `group.com.example.kotovox`
-- `JNI_PKG`: `com.example.kotovox.ime`
-- `UPDATER_BASE_URL`: `https://updates.example.com/kotovox`
+- `APP_NAME`: `Kothon`
+- `APP_SLUG`: `kothon`
+- `BUNDLE_ID`: `com.example.kothon`
+- `APP_GROUP`: `group.com.example.kothon`
+- `JNI_PKG`: `com.example.kothon.ime`
+- `UPDATER_BASE_URL`: `https://updates.example.com/kothon`
 - `MODEL_CDN_BASE_URL`: `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main`
 
 Define these constants in `nsh.json` and `src/config/app.ts`—never scatter hardcoded duplicates across screens or native code.
@@ -76,7 +76,7 @@ All functions return structured `Result<T, VoiceCoreError>` (never panic across 
 - `retryRecovery(finalBeam = 2, smartCleanup = true, autoPunctuation = true, autoLanguage = true) -> DictationResult` (transcribes the kept failed take; never injects; clears it on success)
 - `discardRecovery() -> void` (deletes the kept failed take from memory and `recovery.wav`)
 - `injectText(text: string, allowClipboardFallback?: boolean) -> { method: "unicode" | "clipboard" }`
-- `premiumEnabled() -> bool` (build-time `KOTOVOX_PREMIUM_ENABLED` from `.env`; false turns off premium gating, unlocks all languages, and hides the Upgrade tab)
+- `premiumEnabled() -> bool` (build-time `KOTHON_PREMIUM_ENABLED` from `.env`; false turns off premium gating, unlocks all languages, and hides the Upgrade tab)
 - `getEntitlement() -> { tier: "free" | "pro", free_model_id: string | null, expires_at: string | null }`
 - `activateLicense(token: string) -> Entitlement`
 - `previewDictation(windowSeconds = 8, beam = 1) -> string` (last chosen seconds of the active recording, in memory only)
@@ -111,7 +111,7 @@ Canonical UTF-8 JSON signed with Ed25519:
   "tier": "pro",
   "issued_at": "ISO-8601 string",
   "expires_at": "ISO-8601 string or null",
-  "app": "kotovox"
+  "app": "kothon"
 }
 ```
 
@@ -174,7 +174,7 @@ Keep the UI **minimal, calm, native, and instant**—it should feel like a preci
 ## 5. Repository Layout
 
 ```
-kotovox/
+kothon/
 ├── nsh.json                    # NSH config (APP_NAME, BUNDLE_ID, updater URL, signing pubkey)
 ├── package.json
 ├── tsconfig.json
@@ -251,5 +251,5 @@ kotovox/
 
 9. Scaffold `mobile/android-ime` (Kotlin `InputMethodService` committing text via `currentInputConnection.commitText`) and `mobile/ios-keyboard` (Swift `UIInputViewController` using `APP_GROUP` model storage and `textDocumentProxy.insertText`).
 10. Add `scripts/release-ota.sh`, `scripts/build-desktop.sh`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `BLOCKERS.md`.
-11. Write a crisp `README.md` with the exact find-and-replace checklist to rename `KotoVox` / `kotovox` / `com.example.kotovox`, required secrets/accounts, and exact build/test/OTA release commands.
+11. Write a crisp `README.md` with the exact find-and-replace checklist to rename `Kothon` / `kothon` / `com.example.kothon`, required secrets/accounts, and exact build/test/OTA release commands.
 12. **Final Summary:** Report exactly what compiled and passed on this machine, what is listed in `BLOCKERS.md`, and what requires manual signing/accounts.

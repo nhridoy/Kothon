@@ -356,7 +356,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kotovox-store-{tag}-{}-{}",
+            "kothon-store-{tag}-{}-{}",
             std::process::id(),
             now_ms()
         ));
@@ -419,7 +419,7 @@ mod tests {
         let second = learn_correction(&dir, "open koto box", "open koto vox").unwrap();
         assert_eq!(second[0].uses, 2);
         assert_eq!(second[0].to, "vox");
-        let manual = add_vocabulary(&dir, "koto vox", "KotoVox", true).unwrap();
+        let manual = add_vocabulary(&dir, "koto vox", "Kothon", true).unwrap();
         assert_eq!(manual.len(), 2);
         let left = delete_vocabulary(&dir, "box").unwrap();
         assert_eq!(left.len(), 1);

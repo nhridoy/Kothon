@@ -135,7 +135,7 @@ export function HomeScreen() {
                 </Text>
                 <Text class={`text-xs ${T.textMuted}`}>
                   {!permissions().microphone
-                    ? "Allow microphone access so KotoVox can transcribe speech offline."
+                    ? "Allow microphone access so Kothon can transcribe speech offline."
                     : "Allow Accessibility to type directly into other apps (clipboard fallback remains active)."}
                 </Text>
               </View>

@@ -1,4 +1,4 @@
-package com.example.kotovox.ime
+package com.example.kothon.ime
 
 /**
  * JNI bindings to ext/voice-core/voice_core.h via the C shim in src/main/cpp/voice_core_jni.c.
@@ -6,7 +6,7 @@ package com.example.kotovox.ime
  */
 object VoiceCoreBridge {
     init {
-        System.loadLibrary("kotovox-ime")
+        System.loadLibrary("kothon-ime")
     }
 
     @JvmStatic external fun setDataDir(path: String): String

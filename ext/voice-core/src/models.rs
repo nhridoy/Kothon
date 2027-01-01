@@ -246,7 +246,7 @@ pub fn download_and_install(
         let resp = loop {
             let response = agent
                 .get(&current_url)
-                .set("User-Agent", "KotoVox/0.1")
+                .set("User-Agent", "Kothon/0.1")
                 .call()
                 .map_err(|e| format!("Download failed: {e}"))?;
             let status = response.status();
@@ -438,7 +438,7 @@ mod tests {
     #[test]
     fn refuses_deleting_shared_pack_but_deletes_unique_pack() {
         let cat = ModelCatalog::load().expect("catalog must parse cleanly");
-        let dir = std::env::temp_dir().join(format!("kotovox-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kothon-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         models_dir(&dir).unwrap();
 

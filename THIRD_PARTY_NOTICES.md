@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-KotoVox is licensed under the Apache License, Version 2.0 (`LICENSE`). It depends on and bundles
+Kothon is licensed under the Apache License, Version 2.0 (`LICENSE`). It depends on and bundles
 third-party software and model metadata. Exact resolved versions are pinned in `Cargo.lock` and
 `nsh.lock`.
 

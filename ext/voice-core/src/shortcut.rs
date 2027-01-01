@@ -475,7 +475,7 @@ mod imp {
         };
         RUNNING.store(true, Ordering::SeqCst);
         match thread::Builder::new()
-            .name("kotovox-shortcut".to_string())
+            .name("kothon-shortcut".to_string())
             .spawn(move || run(vk, mods))
         {
             Ok(handle) => {

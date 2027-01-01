@@ -68,7 +68,7 @@ final class VoiceCoreClient {
         ) else {
             throw VoiceCoreFailure.ffi("App Group \(appGroup) is not configured in entitlements")
         }
-        let dataDir = container.appendingPathComponent("KotoVoxData", isDirectory: true)
+        let dataDir = container.appendingPathComponent("KothonData", isDirectory: true)
         try fileManager.createDirectory(at: dataDir, withIntermediateDirectories: true)
         let result: ConfiguredPayload = try dataDir.path.withCString { cPath in
             try decode(ConfiguredPayload.self, from: voice_core_set_data_dir(cPath))

@@ -1,4 +1,4 @@
-# KotoVox Design System
+# Kothon Design System
 
 A minimal, calm, native offline voice-writing utility for macOS and Windows (Desktop primary, Mobile extensions planned in Phase 2).
 

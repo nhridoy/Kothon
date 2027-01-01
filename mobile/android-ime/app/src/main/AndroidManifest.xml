@@ -9,7 +9,7 @@
         android:label="@string/app_name">
 
         <service
-            android:name="com.example.kotovox.ime.KotoVoxImeService"
+            android:name="com.example.kothon.ime.KothonImeService"
             android:exported="true"
             android:label="@string/ime_name"
             android:permission="android.permission.BIND_INPUT_METHOD">

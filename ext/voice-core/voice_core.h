@@ -1,5 +1,5 @@
 /*
- * voice_core.h - C ABI for KotoVox voice-core (Android JNI & iOS Keyboard Extension)
+ * voice_core.h - C ABI for Kothon voice-core (Android JNI & iOS Keyboard Extension)
  *
  * Every function returning `char *` returns a UTF-8 JSON string owned by the caller.
  * Release it with `voice_core_string_free`.

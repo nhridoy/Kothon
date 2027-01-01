@@ -227,7 +227,7 @@ export function SettingsScreen() {
             <View class="flex-1 gap-0.5">
               <Text class={`text-sm font-medium ${T.textPrimary}`}>Launch at Startup</Text>
               <Text class={`text-xs leading-5 ${T.textMuted}`}>
-                On: KotoVox opens in the menu bar or tray when you sign in, so the shortcut is always ready.
+                On: Kothon opens in the menu bar or tray when you sign in, so the shortcut is always ready.
               </Text>
             </View>
             <Switch
@@ -363,7 +363,7 @@ export function SettingsScreen() {
                 Microphone
               </Text>
               <Text class={`text-xs leading-5 ${T.textMuted}`}>
-                Pick the input device for dictation. If a saved device is unplugged, KotoVox falls back to the system default.
+                Pick the input device for dictation. If a saved device is unplugged, Kothon falls back to the system default.
               </Text>
             </View>
             <Button

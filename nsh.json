@@ -1,6 +1,6 @@
 {
-  "name": "KotoVox",
-  "id": "com.example.kotovox",
+  "name": "Kothon",
+  "id": "com.example.kothon",
   "version": "0.1.0",
   "build": 1,
   "icon": "assets/app-icon.svg",
@@ -10,7 +10,7 @@
     }
   },
   "window": {
-    "title": "KotoVox",
+    "title": "Kothon",
     "defaultSize": { "width": 880, "height": 600 },
     "minSize": { "width": 720, "height": 500 },
     "titleBar": {
@@ -37,7 +37,7 @@
     }
   },
   "updater": {
-    "url": "https://updates.example.com/kotovox/latest.json",
+    "url": "https://updates.example.com/kothon/latest.json",
     "publicKey": "PJSNIDV95arpuBzaRu4anc+sVLteJRYISADlidAHT2U=",
     "packages": {
       "roots": ["WjcF99p8+YEZAiuLhFMmjw/8p4scNo8oEldgItHOBKo="]

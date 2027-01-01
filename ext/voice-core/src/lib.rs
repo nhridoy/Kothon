@@ -1,4 +1,4 @@
-//! `voice-core` nshm native module + C FFI library for KotoVox.
+//! `voice-core` nshm native module + C FFI library for Kothon.
 //!
 //! Exports the `VoiceCore` module to TSX (imported from `"voice-core"`) and C ABI symbols
 //! declared in `voice_core.h` for Android JNI and iOS Keyboard Extensions.
@@ -38,10 +38,10 @@ use crate::store::{StoredNote, StoredTranscript, StoredVocabEntry};
 /// Default free-tier language id matching `src/config/app.ts`.
 const DEFAULT_FREE_MODEL_ID: &str = "en";
 
-/// Whether premium gating is on. `KOTOVOX_PREMIUM_ENABLED=false` in `.env`
+/// Whether premium gating is on. `KOTHON_PREMIUM_ENABLED=false` in `.env`
 /// (or the build environment) turns off premium gating and unlocks all languages.
 fn premium_features_enabled() -> bool {
-    !matches!(option_env!("KOTOVOX_PREMIUM_ENABLED"), Some("false"))
+    !matches!(option_env!("KOTHON_PREMIUM_ENABLED"), Some("false"))
 }
 
 /// What the `voice-core` nshm exports to TSX.
@@ -258,7 +258,7 @@ fn resolve_data_dir() -> Result<PathBuf, CoreError> {
     }
     let dir = match nsh_core::data_dir() {
         Some(p) if !p.as_os_str().is_empty() => p,
-        _ => std::env::temp_dir().join("kotovox"),
+        _ => std::env::temp_dir().join("kothon"),
     };
     std::fs::create_dir_all(&dir)
         .map_err(|e| CoreError::new("IO_ERROR", format!("Cannot create data dir: {e}")))?;
@@ -522,7 +522,7 @@ fn set_active_model_impl(id: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Whether a password field currently has the keyboard. KotoVox stays silent then.
+/// Whether a password field currently has the keyboard. Kothon stays silent then.
 fn password_field_active() -> bool {
     #[cfg(target_os = "macos")]
     {
@@ -545,7 +545,7 @@ fn start_dictation_impl() -> Result<(), CoreError> {
     if password_field_active() {
         return Err(CoreError::new(
             "PASSWORD_FIELD",
-            "A password field has focus. KotoVox does not listen while you type a password.",
+            "A password field has focus. Kothon does not listen while you type a password.",
         ));
     }
 
@@ -1513,7 +1513,7 @@ impl VoiceCore {
         inject_text_impl(&text, allow_clipboard_fallback.unwrap_or(true))
     }
 
-    /// Whether premium gating is enabled (from `KOTOVOX_PREMIUM_ENABLED` in `.env`).
+    /// Whether premium gating is enabled (from `KOTHON_PREMIUM_ENABLED` in `.env`).
     pub fn premium_enabled() -> Result<bool, CoreError> {
         Ok(premium_features_enabled())
     }

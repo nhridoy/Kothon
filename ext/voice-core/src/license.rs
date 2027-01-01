@@ -5,14 +5,14 @@
 //! - Active license tokens are stored in OS-backed secure storage (`keyring`).
 //! - Never commit private signing keys. The default public key constant is a clearly
 //!   marked placeholder (`REPLACE_WITH_PRODUCTION_KEY`) that can be replaced via build-time
-//!   config or `KOTOVOX_LICENSE_PUBKEY_HEX`.
+//!   config or `KOTHON_LICENSE_PUBKEY_HEX`.
 
 use base64::Engine as _;
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 
 /// Placeholder service name matching `APP_SLUG`.
-const KEYRING_SERVICE: &str = "com.example.kotovox";
+const KEYRING_SERVICE: &str = "com.example.kothon";
 const KEYRING_LICENSE_USER: &str = "license_token";
 
 /// Placeholder production Ed25519 public key (hex-encoded 32 bytes).
@@ -20,7 +20,7 @@ const KEYRING_LICENSE_USER: &str = "license_token";
 pub const EMBEDDED_LICENSE_PUBKEY_HEX: &str = "REPLACE_WITH_PRODUCTION_KEY";
 
 /// Expected `app` claim matching `APP_SLUG`.
-pub const EXPECTED_APP_SLUG: &str = "kotovox";
+pub const EXPECTED_APP_SLUG: &str = "kothon";
 
 /// Canonical UTF-8 JSON payload signed with Ed25519 (Section 2C).
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
@@ -53,7 +53,7 @@ impl Default for EntitlementState {
 
 /// Resolves the configured 32-byte Ed25519 verifying key from env or embedded constant.
 fn configured_public_key_hex() -> String {
-    if let Ok(val) = std::env::var("KOTOVOX_LICENSE_PUBKEY_HEX") {
+    if let Ok(val) = std::env::var("KOTHON_LICENSE_PUBKEY_HEX") {
         let trimmed = val.trim();
         if !trimmed.is_empty() {
             return trimmed.to_string();
@@ -66,7 +66,7 @@ fn configured_public_key_hex() -> String {
 pub fn parse_verifying_key(hex_key: &str) -> Result<VerifyingKey, String> {
     if hex_key == "REPLACE_WITH_PRODUCTION_KEY" {
         return Err(
-            "Production Ed25519 license public key is not configured yet (set KOTOVOX_LICENSE_PUBKEY_HEX or replace EMBEDDED_LICENSE_PUBKEY_HEX)".to_string(),
+            "Production Ed25519 license public key is not configured yet (set KOTHON_LICENSE_PUBKEY_HEX or replace EMBEDDED_LICENSE_PUBKEY_HEX)".to_string(),
         );
     }
     let bytes = hex::decode(hex_key.trim())
@@ -256,7 +256,7 @@ pub fn load_license_token() -> Option<String> {
 /// Stores the user's single claimed free-tier language id in a plain file (no keychain).
 pub fn store_free_model_id(id: &str) -> Result<(), String> {
     let dir = nsh_core::data_dir()
-        .unwrap_or_else(|| std::env::temp_dir().join("kotovox"));
+        .unwrap_or_else(|| std::env::temp_dir().join("kothon"));
     std::fs::create_dir_all(&dir).map_err(|e| format!("Cannot create data dir: {e}"))?;
     std::fs::write(dir.join("free_model_id.txt"), id)
         .map_err(|e| format!("Failed to save free model choice: {e}"))
@@ -265,7 +265,7 @@ pub fn store_free_model_id(id: &str) -> Result<(), String> {
 /// Loads the user's single claimed free-tier language id from a plain file.
 pub fn load_free_model_id() -> Option<String> {
     let dir = nsh_core::data_dir()
-        .unwrap_or_else(|| std::env::temp_dir().join("kotovox"));
+        .unwrap_or_else(|| std::env::temp_dir().join("kothon"));
     std::fs::read_to_string(dir.join("free_model_id.txt"))
         .ok()
         .map(|s| s.trim().to_string())
@@ -382,7 +382,7 @@ mod tests {
         let signing = SigningKey::from_bytes(&[9u8; 32]);
         let verifying = signing.verifying_key();
         let enc = base64::engine::general_purpose::URL_SAFE_NO_PAD;
-        let bytes = br#"{"tier":"pro","license_id":"lic_canon","issued_at":"2026-01-01T00:00:00Z","expires_at":null,"app":"kotovox"}"#;
+        let bytes = br#"{"tier":"pro","license_id":"lic_canon","issued_at":"2026-01-01T00:00:00Z","expires_at":null,"app":"kothon"}"#;
         let token = format!(
             "{}.{}",
             enc.encode(bytes),

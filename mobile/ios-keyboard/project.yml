@@ -1,23 +1,23 @@
-name: KotoVoxKeyboard
+name: KothonKeyboard
 options:
-  bundleIdPrefix: com.example.kotovox
+  bundleIdPrefix: com.example.kothon
   deploymentTarget:
     iOS: "15.0"
 targets:
-  KotoVoxKeyboard:
+  KothonKeyboard:
     type: app-extension
     platform: iOS
     sources:
-      - KotoVoxKeyboard
+      - KothonKeyboard
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.kotovox.keyboard
-        PRODUCT_NAME: KotoVoxKeyboard
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kothon.keyboard
+        PRODUCT_NAME: KothonKeyboard
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
-        SWIFT_OBJC_BRIDGING_HEADER: KotoVoxKeyboard/BridgingHeader.h
-        CODE_SIGN_ENTITLEMENTS: KotoVoxKeyboard/KotoVoxKeyboard.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: KothonKeyboard/BridgingHeader.h
+        CODE_SIGN_ENTITLEMENTS: KothonKeyboard/KothonKeyboard.entitlements
         OTHER_LDFLAGS: "$(inherited) -lvoice_core"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../ext/voice-core/target/ios/release"
-        INFOPLIST_FILE: KotoVoxKeyboard/Info.plist
+        INFOPLIST_FILE: KothonKeyboard/Info.plist

@@ -1,5 +1,5 @@
 /**
- * Central reactive store for KotoVox.
+ * Central reactive store for Kothon.
  * Owns UI screen state and mirrors authoritative Rust state from `voice-core`.
  * Privacy: transcript history and notes are stored on this computer only, in
  * `<app data dir>/words.json`, owned by `voice-core` (`ext/voice-core/src/store.rs`).
@@ -229,7 +229,7 @@ function desktopCallbacks() {
       activeTab.set("settings");
       void requestPermissions();
       statusNotice.set(
-        "Requested Accessibility access. If no prompt appears, enable KotoVox in System Settings > Privacy & Security > Accessibility."
+        "Requested Accessibility access. If no prompt appears, enable Kothon in System Settings > Privacy & Security > Accessibility."
       );
     },
   };

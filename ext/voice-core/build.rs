@@ -1,5 +1,5 @@
 //! Reads the local `.env` toggle for premium gating at build time.
-//! `KOTOVOX_PREMIUM_ENABLED=false` turns off premium gating and the Upgrade tab.
+//! `KOTHON_PREMIUM_ENABLED=false` turns off premium gating and the Upgrade tab.
 //! The real process environment overrides `.env` when it is set.
 
 use std::env;
@@ -48,7 +48,7 @@ fn parse_flag(value: &str) -> Option<bool> {
 }
 
 fn main() {
-    let key = "KOTOVOX_PREMIUM_ENABLED";
+    let key = "KOTHON_PREMIUM_ENABLED";
     println!("cargo:rerun-if-env-changed={key}");
 
     let mut value = env::var(key).ok();

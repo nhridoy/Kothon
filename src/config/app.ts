@@ -4,12 +4,12 @@
  */
 
 export const APP_CONFIG = {
-  APP_NAME: "KotoVox",
-  APP_SLUG: "kotovox",
-  BUNDLE_ID: "com.example.kotovox",
-  APP_GROUP: "group.com.example.kotovox",
-  JNI_PKG: "com.example.kotovox.ime",
-  UPDATER_BASE_URL: "https://updates.example.com/kotovox",
+  APP_NAME: "Kothon",
+  APP_SLUG: "kothon",
+  BUNDLE_ID: "com.example.kothon",
+  APP_GROUP: "group.com.example.kothon",
+  JNI_PKG: "com.example.kothon.ime",
+  UPDATER_BASE_URL: "https://updates.example.com/kothon",
   MODEL_CDN_BASE_URL: "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main",
   APP_VERSION: "0.1.0",
   BUILD_NUMBER: 1,
@@ -17,5 +17,5 @@ export const APP_CONFIG = {
   DEFAULT_FREE_MODEL_ID: "en",
   MAX_HISTORY_ITEMS: 10,
   PRO_PRICE_DISPLAY: "$19",
-  CHECKOUT_URL: "https://example.com/kotovox/upgrade",
+  CHECKOUT_URL: "https://example.com/kothon/upgrade",
 } as const;

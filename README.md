@@ -1,10 +1,10 @@
-# KotoVox
+# Kothon
 
 Offline-first voice writing / dictation app built with **NSH** (native shell) and **TinyASR**
 (quantized multilingual ASR). Audio stays in memory; transcribed text is never logged. Model packs
 are verified by SHA-256 and stored locally; license tokens and OTA manifests use Ed25519.
 
-> Placeholder identity (`KotoVox`, `kotovox`, `com.example.kotovox`) is intentionally used
+> Placeholder identity (`Kothon`, `kothon`, `com.example.kothon`) is intentionally used
 > throughout. See [Rename checklist](#rename-checklist) before shipping.
 
 ## Repository layout
@@ -76,14 +76,14 @@ Update these tokens consistently (use your product name/slug/ids; do not run a b
 
 | Placeholder | Meaning | Where |
 | --- | --- | --- |
-| `KotoVox` | display/product name | `nsh.json` `name`, `src/config/app.ts` `APP_NAME`, `README.md`, UI copy grep, mobile labels/Info.plist, scripts/docs |
-| `kotovox` | URL slug / crate paths | `package.json` `name`, `src/config/app.ts` `APP_SLUG`, `scripts/release-ota.sh`, desktop paths, model storage docs |
-| `com.example.kotovox` | bundle/app id | `nsh.json` `id`, `src/config/app.ts` `BUNDLE_ID`, `ext/voice-core/src/license.rs` `KEYRING_SERVICE`, `mobile/ios-keyboard/project.yml` bundle prefix, Android `applicationId` |
-| `group.com.example.kotovox` | Apple App Group | `src/config/app.ts` `APP_GROUP`, `mobile/ios-keyboard/KotoVoxKeyboard/Info.plist`, `KotoVoxKeyboard.entitlements` |
-| `com.example.kotovox.ime` | Android/JNI package | `src/config/app.ts` `JNI_PKG`, `mobile/android-ime/app/build.gradle.kts` namespace, Kotlin package dirs, `voice_core_jni.c` symbol names |
-| `com.example.kotovox.keyboard` | iOS extension bundle id | `mobile/ios-keyboard/project.yml` (or Xcode target) |
-| `https://updates.example.com/kotovox` | updater base URL | `nsh.json` `updater.url`, `src/config/app.ts` `UPDATER_BASE_URL`, `nsh.json` `capabilities.network.hosts` (`updates.example.com`), `.env.example` |
-| `https://example.com/kotovox/upgrade` | checkout URL | `src/config/app.ts` `CHECKOUT_URL`, `src/services/billing.ts`, `.env.example` |
+| `Kothon` | display/product name | `nsh.json` `name`, `src/config/app.ts` `APP_NAME`, `README.md`, UI copy grep, mobile labels/Info.plist, scripts/docs |
+| `kothon` | URL slug / crate paths | `package.json` `name`, `src/config/app.ts` `APP_SLUG`, `scripts/release-ota.sh`, desktop paths, model storage docs |
+| `com.example.kothon` | bundle/app id | `nsh.json` `id`, `src/config/app.ts` `BUNDLE_ID`, `ext/voice-core/src/license.rs` `KEYRING_SERVICE`, `mobile/ios-keyboard/project.yml` bundle prefix, Android `applicationId` |
+| `group.com.example.kothon` | Apple App Group | `src/config/app.ts` `APP_GROUP`, `mobile/ios-keyboard/KothonKeyboard/Info.plist`, `KothonKeyboard.entitlements` |
+| `com.example.kothon.ime` | Android/JNI package | `src/config/app.ts` `JNI_PKG`, `mobile/android-ime/app/build.gradle.kts` namespace, Kotlin package dirs, `voice_core_jni.c` symbol names |
+| `com.example.kothon.keyboard` | iOS extension bundle id | `mobile/ios-keyboard/project.yml` (or Xcode target) |
+| `https://updates.example.com/kothon` | updater base URL | `nsh.json` `updater.url`, `src/config/app.ts` `UPDATER_BASE_URL`, `nsh.json` `capabilities.network.hosts` (`updates.example.com`), `.env.example` |
+| `https://example.com/kothon/upgrade` | checkout URL | `src/config/app.ts` `CHECKOUT_URL`, `src/services/billing.ts`, `.env.example` |
 
 Linux keyring capability/features may also need review in `ext/voice-core/Cargo.toml`.
 
@@ -93,12 +93,12 @@ Offline license verification expects an Ed25519 public key:
 
 1. Generate an Ed25519 keypair offline (keep the private key out of the repo/CI artifacts).
 2. Put the 32-byte public key hex into `ext/voice-core/src/license.rs`
-   (`EMBEDDED_LICENSE_PUBKEY_HEX`) before building, or set `KOTOVOX_LICENSE_PUBKEY_HEX` at runtime
+   (`EMBEDDED_LICENSE_PUBKEY_HEX`) before building, or set `KOTHON_LICENSE_PUBKEY_HEX` at runtime
    for development.
 3. A token is `<base64url(canonical_payload_json)>.<base64url(ed25519_signature)>` where the signed
    payload bytes are canonical UTF-8 JSON with no whitespace, fields exactly:
    `license_id`, `tier` (`"pro"`), `issued_at` (ISO-8601), `expires_at` (ISO-8601 or `null`), `app`
-   (`"kotovox"`). The re-serialized payload must match the signed bytes byte-for-byte; unknown fields
+   (`"kothon"`). The re-serialized payload must match the signed bytes byte-for-byte; unknown fields
    are rejected.
 4. The active token is stored in OS secure storage (macOS Keychain / Windows Credential Manager /
    Secret Service), never in plaintext app data.
@@ -113,13 +113,13 @@ nsh keygen keys/root       # root key: keep keys/root.secret offline
 nsh keygen keys/release    # release key: signs .nshpkg packages
 nsh keygen keys/update     # manifest key: signs latest.json
 nsh certify --root keys/root.secret --key keys/release.pub \
-  --apps com.example.kotovox -o keys/release.cert
+  --apps com.example.kothon -o keys/release.cert
 ```
 
 Then configure `nsh.json`:
 
 - `updater.url`: HTTPS URL of `latest.json` (for example
-  `https://updates.example.com/kotovox/latest.json`)
+  `https://updates.example.com/kothon/latest.json`)
 - `updater.publicKey`: contents of `keys/update.pub` (not the path)
 - `updater.packages.roots`: array containing the contents of `keys/root.pub`
 
@@ -131,8 +131,8 @@ Copy `.env.example` to `.env` and set the local flag. Real environment variables
 The value is read when the Rust core is built, so rebuild after changing it.
 
 ```bash
-KOTOVOX_PREMIUM_ENABLED=false   # turn off premium gating: all languages unlocked, Upgrade tab hidden
-KOTOVOX_PREMIUM_ENABLED=true    # keep Pro gating: one free language, Upgrade tab shown (default)
+KOTHON_PREMIUM_ENABLED=false   # turn off premium gating: all languages unlocked, Upgrade tab hidden
+KOTHON_PREMIUM_ENABLED=true    # keep Pro gating: one free language, Upgrade tab shown (default)
 ```
 
 ### Build and publish an OTA package
@@ -144,8 +144,8 @@ printf 'What changed in this build.\n' > CHANGES.md
 NSH_RELEASE_SECRET_KEY_PATH=keys/release.secret \
 NSH_RELEASE_CERT_PATH=keys/release.cert \
 NSH_UPDATE_SECRET_KEY_PATH=keys/update.secret \
-OTA_BASE_URL=https://updates.example.com/kotovox \
-PREVIOUS_PACKAGES=dist/com.example.kotovox-1.nshpkg \
+OTA_BASE_URL=https://updates.example.com/kothon \
+PREVIOUS_PACKAGES=dist/com.example.kothon-1.nshpkg \
 scripts/release-ota.sh
 ```
 

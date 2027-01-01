@@ -752,10 +752,10 @@ mod tests {
 
     #[test]
     fn vocabulary_applies_after_two_uses() {
-        let list = vec![vocab("koto vox", "KotoVox", 2), vocab("new york", "New York", 1)];
+        let list = vec![vocab("koto vox", "Kothon", 2), vocab("new york", "New York", 1)];
         assert_eq!(
             clean_transcript("open koto vox in new york", true, true, &list),
-            "Open KotoVox in new york."
+            "Open Kothon in new york."
         );
     }
 

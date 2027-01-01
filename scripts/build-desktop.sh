@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build desktop packages for KotoVox using the NSH CLI.
+# Build desktop packages for Kothon using the NSH CLI.
 # Usage:
 #   scripts/build-desktop.sh [host|macos|windows]
 # Environment:

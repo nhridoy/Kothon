@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn wav_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("kotovox-recovery-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("kothon-recovery-{}", std::process::id()));
         let path = recovery_path(&dir);
         let pcm = vec![0.0f32, 0.25, -0.5, 0.9];
         save_wav(&path, &pcm).unwrap();

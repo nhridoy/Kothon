@@ -103,7 +103,7 @@ export function UpgradeScreen() {
             <Button
               variant="primary"
               size="lg"
-              accessibilityLabel="Buy KotoVox Pro license"
+              accessibilityLabel="Buy Kothon Pro license"
               onPress={() => void billing.openCheckout()}
             >
               <Icon name="sparkles" size={15} class="text-white" />

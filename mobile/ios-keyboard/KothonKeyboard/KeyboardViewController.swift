@@ -30,16 +30,16 @@ final class KeyboardViewController: UIInputViewController {
     private func configureUI() {
         view.backgroundColor = UIColor(red: 0.07, green: 0.07, blue: 0.08, alpha: 1.0)
 
-        statusLabel.text = "KotoVox offline dictation"
+        statusLabel.text = "Kothon offline dictation"
         statusLabel.textColor = UIColor(white: 0.68, alpha: 1.0)
         statusLabel.font = .systemFont(ofSize: 13)
-        statusLabel.accessibilityIdentifier = "kotovox-status"
+        statusLabel.accessibilityIdentifier = "kothon-status"
 
         toggleButton.setTitle("Dictate", for: .normal)
         toggleButton.setTitleColor(.white, for: .normal)
         toggleButton.backgroundColor = UIColor(red: 0.15, green: 0.39, blue: 0.92, alpha: 1.0)
         toggleButton.layer.cornerRadius = 8
-        toggleButton.accessibilityLabel = "Start or stop KotoVox dictation"
+        toggleButton.accessibilityLabel = "Start or stop Kothon dictation"
         toggleButton.addTarget(self, action: #selector(toggleDictation), for: .touchUpInside)
 
         nextKeyboardButton.setTitle("Next Keyboard", for: .normal)
@@ -65,7 +65,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func configureVoiceCore() {
-        guard let appGroup = Bundle.main.object(forInfoDictionaryKey: "KotoVoxAppGroup") as? String else {
+        guard let appGroup = Bundle.main.object(forInfoDictionaryKey: "KothonAppGroup") as? String else {
             setStatus("App Group is missing from Info.plist.")
             return
         }
@@ -91,7 +91,7 @@ final class KeyboardViewController: UIInputViewController {
         case .granted:
             startRecording()
         case .denied:
-            setStatus("Allow microphone access for KotoVox in Settings.")
+            setStatus("Allow microphone access for Kothon in Settings.")
         case .undetermined:
             session.requestRecordPermission { [weak self] granted in
                 DispatchQueue.main.async {

@@ -1,13 +1,13 @@
-# KotoVox Android IME scaffold
+# Kothon Android IME scaffold
 
-Kotlin `InputMethodService` (`KotoVoxImeService.kt`) that captures 16 kHz mono PCM in memory with
+Kotlin `InputMethodService` (`KothonImeService.kt`) that captures 16 kHz mono PCM in memory with
 `AudioRecord`, converts it to float samples, transcribes offline through the `voice-core` C ABI
 (`voice_core_transcribe_pcm`), and commits the result with `currentInputConnection.commitText(text, 1)`.
 
 ## Layout
 
-- `app/src/main/java/com/example/kotovox/ime/KotoVoxImeService.kt` — keyboard service + in-memory capture UI.
-- `app/src/main/java/com/example/kotovox/ime/VoiceCoreBridge.kt` — JNI declarations.
+- `app/src/main/java/com/example/kothon/ime/KothonImeService.kt` — keyboard service + in-memory capture UI.
+- `app/src/main/java/com/example/kothon/ime/VoiceCoreBridge.kt` — JNI declarations.
 - `app/src/main/cpp/voice_core_jni.c` — thin JNI shim over `ext/voice-core/voice_core.h`.
 - `app/src/main/cpp/CMakeLists.txt` — links `prebuilt/<abi>/libvoice_core.a`.
 - `app/src/main/AndroidManifest.xml` — IME service, `RECORD_AUDIO`, `INTERNET`, no backup.
@@ -19,10 +19,10 @@ Kotlin `InputMethodService` (`KotoVoxImeService.kt`) that captures 16 kHz mono P
    `libvoice_core.a` into `app/src/main/cpp/prebuilt/<abi>/` for `arm64-v8a` and `armeabi-v7a`.
 3. Build the APK with Android Studio or `./gradlew assembleDebug` (Gradle wrapper is not committed; use an
    installed Gradle 8.9+).
-4. Grant microphone access to KotoVox in Android settings, enable "KotoVox Voice Keyboard" in
+4. Grant microphone access to Kothon in Android settings, enable "Kothon Voice Keyboard" in
    Settings → System → Languages & input → On-screen keyboard, and select it in a text field.
 
-The keyboard calls `voice_core_set_data_dir(filesDir/kotovox)` so models live in app-private storage.
+The keyboard calls `voice_core_set_data_dir(filesDir/kothon)` so models live in app-private storage.
 Models must be downloaded before dictation; `VoiceCoreBridge.downloadModel(id)` is exposed for a companion
 screen or setup flow. Audio is never written to disk.
 

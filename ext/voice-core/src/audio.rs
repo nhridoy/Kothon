@@ -76,7 +76,7 @@ impl Recorder {
         let (control_tx, control_rx) = mpsc::channel::<Control>();
 
         let worker = std::thread::Builder::new()
-            .name("kotovox-audio-capture".to_string())
+            .name("kothon-audio-capture".to_string())
             .spawn(move || {
                 let host = cpal::default_host();
                 let selected = wanted.as_deref().and_then(|name| {

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kotovox.ime"
+    namespace = "com.example.kothon.ime"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.kotovox"
+        applicationId = "com.example.kothon"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

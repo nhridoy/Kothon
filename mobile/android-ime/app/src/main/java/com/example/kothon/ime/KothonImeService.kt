@@ -1,4 +1,4 @@
-package com.example.kotovox.ime
+package com.example.kothon.ime
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -19,7 +19,7 @@ import org.json.JSONObject
 import java.io.File
 import kotlin.concurrent.thread
 
-class KotoVoxImeService : InputMethodService() {
+class KothonImeService : InputMethodService() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var statusView: TextView? = null
     private var toggleButton: Button? = null
@@ -32,7 +32,7 @@ class KotoVoxImeService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
-        val dir = File(filesDir, "kotovox").apply { mkdirs() }
+        val dir = File(filesDir, "kothon").apply { mkdirs() }
         VoiceCoreBridge.setDataDir(dir.absolutePath)
     }
 
@@ -45,7 +45,7 @@ class KotoVoxImeService : InputMethodService() {
         }
 
         statusView = TextView(this).apply {
-            text = "KotoVox offline dictation"
+            text = "Kothon offline dictation"
             setTextColor(Color.rgb(161, 161, 170))
             textSize = 13f
         }
@@ -95,7 +95,7 @@ class KotoVoxImeService : InputMethodService() {
 
     private fun startCapture() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            setStatus("Grant microphone access to KotoVox in system settings first.")
+            setStatus("Grant microphone access to Kothon in system settings first.")
             return
         }
         val minBuffer = AudioRecord.getMinBufferSize(
@@ -128,7 +128,7 @@ class KotoVoxImeService : InputMethodService() {
         setStatus("Listening…")
         toggleButton?.text = "Stop"
 
-        captureThread = thread(name = "kotovox-capture") {
+        captureThread = thread(name = "kothon-capture") {
             val pcm16 = ShortArray(1600)
             while (!stopRequested) {
                 val read = record.read(pcm16, 0, pcm16.size)
@@ -157,7 +157,7 @@ class KotoVoxImeService : InputMethodService() {
         audioRecord = null
         transcribing = true
 
-        thread(name = "kotovox-transcribe") {
+        thread(name = "kothon-transcribe") {
             runCatching { threadToJoin?.join(1500) }
             val samples = synchronized(chunks) {
                 val total = chunks.sumOf { it.size }
@@ -208,7 +208,7 @@ class KotoVoxImeService : InputMethodService() {
         audioRecord = null
         synchronized(chunks) { chunks.clear() }
         transcribing = false
-        setStatus("KotoVox offline dictation")
+        setStatus("Kothon offline dictation")
         toggleButton?.text = "Dictate"
         toggleButton?.isEnabled = true
     }

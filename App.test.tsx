@@ -42,7 +42,7 @@ const MOCK_VOICE_CORE = {
   "VoiceCore.takeShortcutEvents": () => [],
 };
 
-test("renders KotoVox home and switches across all desktop tabs", async () => {
+test("renders Kothon home and switches across all desktop tabs", async () => {
   const app = await open("./App.tsx", {
     platform: "macos",
     width: 960,
@@ -52,7 +52,7 @@ test("renders KotoVox home and switches across all desktop tabs", async () => {
     },
   });
 
-  await app.waitFor("KotoVox");
+  await app.waitFor("Kothon");
   await app.waitFor("Idle");
   await app.waitFor("Test Mic / Start Dictation");
 

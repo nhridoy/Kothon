@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>KotoVox</string>
+	<string>Kothon</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleName</key>
-	<string>KotoVoxKeyboard</string>
+	<string>KothonKeyboard</string>
 	<key>CFBundlePackageType</key>
 	<string>XPC!</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>KotoVoxAppGroup</key>
-	<string>group.com.example.kotovox</string>
+	<key>KothonAppGroup</key>
+	<string>group.com.example.kothon</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>KotoVox transcribes your voice offline for keyboard dictation. Audio never leaves your device.</string>
+	<string>Kothon transcribes your voice offline for keyboard dictation. Audio never leaves your device.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

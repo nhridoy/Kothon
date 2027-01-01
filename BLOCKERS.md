@@ -3,7 +3,7 @@
 This file records exact items that could not be compiled, signed, or runtime-verified on the build
 host. None of these are claimed as working.
 
-Local `.env` sets `KOTOVOX_PREMIUM_ENABLED=false` for testing: premium gating is off, all languages
+Local `.env` sets `KOTHON_PREMIUM_ENABLED=false` for testing: premium gating is off, all languages
 are unlocked, and the Upgrade tab is hidden. Set it to `true` and rebuild the Rust core to restore
 normal Pro gating.
 
@@ -11,7 +11,7 @@ normal Pro gating.
 
 - `nsh.json` `updater.publicKey` and `updater.packages.roots` hold local development public keys
   generated with `nsh keygen` (secret keys stay in ignored `keys/`); `updater.url` still points at
-  `https://updates.example.com/kotovox/latest.json`. These are not production release keys.
+  `https://updates.example.com/kothon/latest.json`. These are not production release keys.
 - `ext/voice-core/src/license.rs` `EMBEDDED_LICENSE_PUBKEY_HEX` is `REPLACE_WITH_PRODUCTION_KEY`.
 - `src/config/app.ts` `CHECKOUT_URL` and `.env.example` use example domains.
 
@@ -20,7 +20,7 @@ checks fail until configured with real keys and a real HTTPS host. `scripts/rele
 to run while updater keys remain placeholders.
 
 Remediation: generate production keys with `nsh keygen`/`nsh certify`, embed the public keys, host
-`latest.json` over HTTPS, set `KOTOVOX_LICENSE_PUBKEY_HEX` or replace the Rust constant, and complete
+`latest.json` over HTTPS, set `KOTHON_LICENSE_PUBKEY_HEX` or replace the Rust constant, and complete
 the replace checklist in `README.md`.
 
 ## 2. End-to-end macOS runtime dictation is not verified
@@ -77,7 +77,7 @@ airplane-mode dictation).
 - `mobile/ios-keyboard/` contains Swift `UIInputViewController` code, Info.plist, entitlements, and
   an optional XcodeGen spec referencing the `voice-core` C ABI, but the host lacks Xcode/iOS SDK and
   Rust iOS targets; no iOS static library or provisioning profile was available.
-- App Group (`group.com.example.kotovox`) sharing, Keychain/App Group storage, and whether the
+- App Group (`group.com.example.kothon`) sharing, Keychain/App Group storage, and whether the
   keyboard extension receives microphone access on a physical device were not verified.
 - The scaffold intentionally sets `RequestsOpenAccess=false`; the containing app must place models
   in the shared App Group container before offline keyboard dictation can work.

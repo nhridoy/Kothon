@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kotovox-ime"
+rootProject.name = "kothon-ime"
 include(":app")

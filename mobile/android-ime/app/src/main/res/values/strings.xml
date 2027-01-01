@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KotoVox</string>
-    <string name="ime_name">KotoVox Voice Keyboard</string>
-    <string name="subtype_label">KotoVox</string>
+    <string name="app_name">Kothon</string>
+    <string name="ime_name">Kothon Voice Keyboard</string>
+    <string name="subtype_label">Kothon</string>
 </resources>
