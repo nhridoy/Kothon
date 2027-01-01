@@ -11,7 +11,7 @@ Swift `UIInputViewController` (`KeyboardViewController.swift`) that captures in-
 - `KothonKeyboard/VoiceCore.swift` — Swift wrapper over `voice_core.h`, sets the App Group data dir.
 - `KothonKeyboard/BridgingHeader.h` — includes `ext/voice-core/voice_core.h`.
 - `KothonKeyboard/Info.plist` — keyboard extension declaration (`RequestsOpenAccess=false`), `KothonAppGroup`.
-- `KothonKeyboard/KothonKeyboard.entitlements` — App Group `group.com.example.kothon`.
+- `KothonKeyboard/KothonKeyboard.entitlements` — App Group `group.com.binarytech.kothon`.
 - `project.yml` — optional XcodeGen spec for the extension target.
 
 ## Integration steps
@@ -21,7 +21,7 @@ Swift `UIInputViewController` (`KeyboardViewController.swift`) that captures in-
 2. Build `voice-core` as an iOS static library for `aarch64-apple-ios` (device) and
    `aarch64-apple-ios-sim` (simulator), and link `libvoice_core.a` plus `AVFoundation`, `Security`, and
    the system frameworks it needs.
-3. Use the same App Group (`group.com.example.kothon`) in both the app and extension entitlements. The
+3. Use the same App Group (`group.com.binarytech.kothon`) in both the app and extension entitlements. The
    extension calls `voice_core_set_data_dir` with `<container>/KothonData`, so models and entitlement
    state stay inside the App Group.
 4. Add `NSMicrophoneUsageDescription` to the **containing app's** Info.plist and enable the Kothon

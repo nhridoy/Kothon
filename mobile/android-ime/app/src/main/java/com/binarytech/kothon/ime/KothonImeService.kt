@@ -1,4 +1,4 @@
-package com.example.kothon.ime
+package com.binarytech.kothon.ime
 
 import android.Manifest
 import android.content.pm.PackageManager

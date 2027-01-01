@@ -77,7 +77,7 @@ airplane-mode dictation).
 - `mobile/ios-keyboard/` contains Swift `UIInputViewController` code, Info.plist, entitlements, and
   an optional XcodeGen spec referencing the `voice-core` C ABI, but the host lacks Xcode/iOS SDK and
   Rust iOS targets; no iOS static library or provisioning profile was available.
-- App Group (`group.com.example.kothon`) sharing, Keychain/App Group storage, and whether the
+- App Group (`group.com.binarytech.kothon`) sharing, Keychain/App Group storage, and whether the
   keyboard extension receives microphone access on a physical device were not verified.
 - The scaffold intentionally sets `RequestsOpenAccess=false`; the containing app must place models
   in the shared App Group container before offline keyboard dictation can work.

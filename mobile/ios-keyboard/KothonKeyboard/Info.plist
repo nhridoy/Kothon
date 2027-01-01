@@ -15,7 +15,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>KothonAppGroup</key>
-	<string>group.com.example.kothon</string>
+	<string>group.com.binarytech.kothon</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Kothon transcribes your voice offline for keyboard dictation. Audio never leaves your device.</string>
 	<key>NSExtension</key>

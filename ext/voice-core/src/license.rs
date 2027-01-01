@@ -12,7 +12,7 @@ use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 
 /// Placeholder service name matching `APP_SLUG`.
-const KEYRING_SERVICE: &str = "com.example.kothon";
+const KEYRING_SERVICE: &str = "com.binarytech.kothon";
 const KEYRING_LICENSE_USER: &str = "license_token";
 
 /// Placeholder production Ed25519 public key (hex-encoded 32 bytes).

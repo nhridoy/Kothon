@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kothon.ime"
+    namespace = "com.binarytech.kothon.ime"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.kothon"
+        applicationId = "com.binarytech.kothon"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

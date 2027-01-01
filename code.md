@@ -8,9 +8,9 @@ The final product name is not yet decided. Use these placeholder tokens consiste
 
 - `APP_NAME`: `Kothon`
 - `APP_SLUG`: `kothon`
-- `BUNDLE_ID`: `com.example.kothon`
-- `APP_GROUP`: `group.com.example.kothon`
-- `JNI_PKG`: `com.example.kothon.ime`
+- `BUNDLE_ID`: `com.binarytech.kothon`
+- `APP_GROUP`: `group.com.binarytech.kothon`
+- `JNI_PKG`: `com.binarytech.kothon.ime`
 - `UPDATER_BASE_URL`: `https://updates.example.com/kothon`
 - `MODEL_CDN_BASE_URL`: `https://huggingface.co/TelegramMessenger/TinyASR/resolve/main`
 
@@ -251,5 +251,5 @@ kothon/
 
 9. Scaffold `mobile/android-ime` (Kotlin `InputMethodService` committing text via `currentInputConnection.commitText`) and `mobile/ios-keyboard` (Swift `UIInputViewController` using `APP_GROUP` model storage and `textDocumentProxy.insertText`).
 10. Add `scripts/release-ota.sh`, `scripts/build-desktop.sh`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `BLOCKERS.md`.
-11. Write a crisp `README.md` with the exact find-and-replace checklist to rename `Kothon` / `kothon` / `com.example.kothon`, required secrets/accounts, and exact build/test/OTA release commands.
+11. Write a crisp `README.md` with the exact find-and-replace checklist to rename `Kothon` / `kothon` / `com.binarytech.kothon`, required secrets/accounts, and exact build/test/OTA release commands.
 12. **Final Summary:** Report exactly what compiled and passed on this machine, what is listed in `BLOCKERS.md`, and what requires manual signing/accounts.

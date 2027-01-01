@@ -34,49 +34,49 @@ static jstring call_with_string(JNIEnv *env, jstring arg, char *(*fn)(const char
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_setDataDir(JNIEnv *env, jclass cls, jstring path) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_setDataDir(JNIEnv *env, jclass cls, jstring path) {
     (void)cls;
     return call_with_string(env, path, voice_core_set_data_dir);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_listModels(JNIEnv *env, jclass cls) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_listModels(JNIEnv *env, jclass cls) {
     (void)cls;
     return take_json(env, voice_core_list_models());
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_downloadModel(JNIEnv *env, jclass cls, jstring id) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_downloadModel(JNIEnv *env, jclass cls, jstring id) {
     (void)cls;
     return call_with_string(env, id, voice_core_download_model);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_deleteModel(JNIEnv *env, jclass cls, jstring id) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_deleteModel(JNIEnv *env, jclass cls, jstring id) {
     (void)cls;
     return call_with_string(env, id, voice_core_delete_model);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_setActiveModel(JNIEnv *env, jclass cls, jstring id) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_setActiveModel(JNIEnv *env, jclass cls, jstring id) {
     (void)cls;
     return call_with_string(env, id, voice_core_set_active_model);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_getEntitlement(JNIEnv *env, jclass cls) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_getEntitlement(JNIEnv *env, jclass cls) {
     (void)cls;
     return take_json(env, voice_core_get_entitlement());
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_activateLicense(JNIEnv *env, jclass cls, jstring token) {
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_activateLicense(JNIEnv *env, jclass cls, jstring token) {
     (void)cls;
     return call_with_string(env, token, voice_core_activate_license);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_example_kothon_ime_VoiceCoreBridge_transcribePcm(
+Java_com_binarytech_kothon_ime_VoiceCoreBridge_transcribePcm(
     JNIEnv *env,
     jclass cls,
     jfloatArray samples

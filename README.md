@@ -4,7 +4,7 @@ Offline-first voice writing / dictation app built with **NSH** (native shell) an
 (quantized multilingual ASR). Audio stays in memory; transcribed text is never logged. Model packs
 are verified by SHA-256 and stored locally; license tokens and OTA manifests use Ed25519.
 
-> Placeholder identity (`Kothon`, `kothon`, `com.example.kothon`) is intentionally used
+> Placeholder identity (`Kothon`, `kothon`, `com.binarytech.kothon`) is intentionally used
 > throughout. See [Rename checklist](#rename-checklist) before shipping.
 
 ## Repository layout
@@ -78,10 +78,10 @@ Update these tokens consistently (use your product name/slug/ids; do not run a b
 | --- | --- | --- |
 | `Kothon` | display/product name | `nsh.json` `name`, `src/config/app.ts` `APP_NAME`, `README.md`, UI copy grep, mobile labels/Info.plist, scripts/docs |
 | `kothon` | URL slug / crate paths | `package.json` `name`, `src/config/app.ts` `APP_SLUG`, `scripts/release-ota.sh`, desktop paths, model storage docs |
-| `com.example.kothon` | bundle/app id | `nsh.json` `id`, `src/config/app.ts` `BUNDLE_ID`, `ext/voice-core/src/license.rs` `KEYRING_SERVICE`, `mobile/ios-keyboard/project.yml` bundle prefix, Android `applicationId` |
-| `group.com.example.kothon` | Apple App Group | `src/config/app.ts` `APP_GROUP`, `mobile/ios-keyboard/KothonKeyboard/Info.plist`, `KothonKeyboard.entitlements` |
-| `com.example.kothon.ime` | Android/JNI package | `src/config/app.ts` `JNI_PKG`, `mobile/android-ime/app/build.gradle.kts` namespace, Kotlin package dirs, `voice_core_jni.c` symbol names |
-| `com.example.kothon.keyboard` | iOS extension bundle id | `mobile/ios-keyboard/project.yml` (or Xcode target) |
+| `com.binarytech.kothon` | bundle/app id | `nsh.json` `id`, `src/config/app.ts` `BUNDLE_ID`, `ext/voice-core/src/license.rs` `KEYRING_SERVICE`, `mobile/ios-keyboard/project.yml` bundle prefix, Android `applicationId` |
+| `group.com.binarytech.kothon` | Apple App Group | `src/config/app.ts` `APP_GROUP`, `mobile/ios-keyboard/KothonKeyboard/Info.plist`, `KothonKeyboard.entitlements` |
+| `com.binarytech.kothon.ime` | Android/JNI package | `src/config/app.ts` `JNI_PKG`, `mobile/android-ime/app/build.gradle.kts` namespace, Kotlin package dirs, `voice_core_jni.c` symbol names |
+| `com.binarytech.kothon.keyboard` | iOS extension bundle id | `mobile/ios-keyboard/project.yml` (or Xcode target) |
 | `https://updates.example.com/kothon` | updater base URL | `nsh.json` `updater.url`, `src/config/app.ts` `UPDATER_BASE_URL`, `nsh.json` `capabilities.network.hosts` (`updates.example.com`), `.env.example` |
 | `https://example.com/kothon/upgrade` | checkout URL | `src/config/app.ts` `CHECKOUT_URL`, `src/services/billing.ts`, `.env.example` |
 
@@ -113,7 +113,7 @@ nsh keygen keys/root       # root key: keep keys/root.secret offline
 nsh keygen keys/release    # release key: signs .nshpkg packages
 nsh keygen keys/update     # manifest key: signs latest.json
 nsh certify --root keys/root.secret --key keys/release.pub \
-  --apps com.example.kothon -o keys/release.cert
+  --apps com.binarytech.kothon -o keys/release.cert
 ```
 
 Then configure `nsh.json`:
@@ -145,7 +145,7 @@ NSH_RELEASE_SECRET_KEY_PATH=keys/release.secret \
 NSH_RELEASE_CERT_PATH=keys/release.cert \
 NSH_UPDATE_SECRET_KEY_PATH=keys/update.secret \
 OTA_BASE_URL=https://updates.example.com/kothon \
-PREVIOUS_PACKAGES=dist/com.example.kothon-1.nshpkg \
+PREVIOUS_PACKAGES=dist/com.binarytech.kothon-1.nshpkg \
 scripts/release-ota.sh
 ```
 
