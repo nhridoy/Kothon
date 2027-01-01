@@ -46,37 +46,37 @@
   "tailwind": {
     "colors": {
       "surface": {
-        "light": "#FFFFFF",
-        "dark": "#121214"
+        "light": "#F5F5F7",
+        "dark": "#1C1C1E"
       },
       "card": {
-        "light": "#F4F4F5",
-        "dark": "#1C1C1F"
+        "light": "#FFFFFF",
+        "dark": "#2C2C2E"
       },
       "line": {
-        "light": "#E4E4E7",
-        "dark": "#27272A"
+        "light": "#D2D2D7",
+        "dark": "#38383A"
       },
       "ink": {
-        "light": "#09090B",
-        "dark": "#FAFAFA"
+        "light": "#1D1D1F",
+        "dark": "#F5F5F7"
       },
       "subtle": {
-        "light": "#71717A",
-        "dark": "#A1A1AA"
+        "light": "#6E6E73",
+        "dark": "#98989D"
       },
       "accent": {
-        "light": "#2563EB",
-        "dark": "#3B82F6",
-        "hover-light": "#1D4ED8",
-        "hover-dark": "#2563EB"
+        "light": "#007AFF",
+        "dark": "#0A84FF",
+        "hover-light": "#0056B3",
+        "hover-dark": "#409CFF"
       },
-      "success": "#16A34A",
-      "recording": "#EF4444",
-      "warning": "#D97706"
+      "success": "#34C759",
+      "recording": "#FF3B30",
+      "warning": "#FF9500"
     },
     "radius": {
-      "card": 16,
+      "card": 12,
       "control": 8
     },
     "ease": {

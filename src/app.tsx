@@ -75,9 +75,6 @@ function handleEscapeCancel(key: string, repeat: boolean) {
   }
 }
 
-const AMBIENT_WASH =
-  "radial-gradient(65% 55% at 6% 0%, rgba(37, 99, 235, 0.34), rgba(37, 99, 235, 0) 72%), radial-gradient(60% 55% at 100% 100%, rgba(124, 58, 237, 0.30), rgba(124, 58, 237, 0) 72%), radial-gradient(50% 45% at 96% 4%, rgba(6, 182, 212, 0.22), rgba(6, 182, 212, 0) 70%), radial-gradient(50% 45% at 2% 100%, rgba(236, 72, 153, 0.16), rgba(236, 72, 153, 0) 72%)";
-
 function Brand() {
   return (
     <View class="flex-row items-center gap-2">
@@ -109,7 +106,7 @@ function SidebarBody() {
         class="flex-row items-center"
         style={{
           height: tb.height || 44,
-          paddingLeft: Math.max((tb.left || 0) + 8, 12),
+          paddingLeft: Math.max((tb.left || 78) + 12, 90),
           paddingRight: 12,
         }}
       >
@@ -126,16 +123,17 @@ function SidebarBody() {
                 onChange={() => activeTab.set(item().id)}
                 class={`h-8 flex-row items-center gap-2.5 rounded-[7px] corner-squircle px-2.5 ${T.motionInstant} ${T.focusRing} ${
                   activeTab() === item().id
-                    ? "bg-black/8 dark:bg-white/12"
+                    ? "bg-accent-light dark:bg-accent-dark"
                     : "hover:bg-black/5 dark:hover:bg-white/8"
                 }`}
               >
                 <Icon
                   name={item().icon}
                   size={15}
-                  class={activeTab() === item().id ? T.textAccent : T.textMuted}
+                  class={activeTab() === item().id ? "text-white" : T.textMuted}
+                  style={{ tintColor: "white" }}
                 />
-                <Text class={`text-sm ${activeTab() === item().id ? "font-medium" : ""} ${T.textPrimary}`}>
+                <Text class={`text-sm ${activeTab() === item().id ? "font-medium text-white" : T.textPrimary}`}>
                   {item().label}
                 </Text>
               </Toggle>
@@ -211,7 +209,6 @@ function DesktopShell() {
               <View
                 class="flex-1 px-5 pt-2 pb-4"
                 focusable
-                style={{ backgroundImage: AMBIENT_WASH }}
                 onKeyDown={(e) => handleEscapeCancel(e.key, e.repeat)}
               >
                 {renderScreen(activeTab())}
@@ -233,7 +230,7 @@ function CompactShell() {
         class="flex-row items-center justify-between"
         style={{
           height: tb.height || 44,
-          paddingLeft: Math.max((tb.left || 0) + 8, 16),
+          paddingLeft: Math.max((tb.left || 78) + 12, 90),
           paddingRight: Math.max((tb.right || 0) + 8, 16),
         }}
       >
@@ -269,7 +266,6 @@ function CompactShell() {
       <View
         class="flex-1 px-4 pt-3 pb-4"
         focusable
-        style={{ backgroundImage: AMBIENT_WASH }}
         onKeyDown={(e) => handleEscapeCancel(e.key, e.repeat)}
       >
         {renderScreen(activeTab())}

@@ -70,7 +70,7 @@ function trayFrameUri(levelBucket: number, phase: number): string {
       const height = (3 + value * 16).toFixed(1);
       const y = (12 - (3 + value * 16) / 2).toFixed(1);
       const x = (0.5 + i * 5).toFixed(1);
-      return `<rect x="${x}" y="${y}" width="3" height="${height}" rx="1.5" fill="#2563EB"/>`;
+      return `<rect x="${x}" y="${y}" width="3" height="${height}" rx="1.5" fill="#007AFF"/>`;
     })
     .join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${bars}</svg>`;

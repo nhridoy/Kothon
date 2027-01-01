@@ -1,6 +1,6 @@
 import type { JSX } from "nsh";
 import { View } from "nsh";
-import { glassRegular, T } from "./tokens";
+import { T } from "./tokens";
 
 export type CardTone = "default" | "soft" | "warning" | "accent";
 
@@ -13,8 +13,8 @@ export interface CardProps {
 const TONE_CLASSES: Record<CardTone, string> = {
   default: T.card,
   soft: T.cardSoft,
-  warning: T.card,
-  accent: T.card,
+  warning: "bg-warning/10 border border-warning/30 rounded-card",
+  accent: "bg-accent-light/10 dark:bg-accent-dark/15 border border-accent-light/30 dark:border-accent-dark/30 rounded-card",
 };
 
 export function Card(props: CardProps) {
@@ -22,13 +22,6 @@ export function Card(props: CardProps) {
   return (
     <View
       class={`${TONE_CLASSES[tone]} p-4 ${props.class ?? ""}`}
-      style={
-        tone === "warning"
-          ? glassRegular("rgba(217, 119, 6, 0.18)")
-          : tone === "accent"
-            ? glassRegular("rgba(37, 99, 235, 0.16)")
-            : undefined
-      }
     >
       {props.children}
     </View>

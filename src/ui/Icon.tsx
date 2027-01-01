@@ -64,13 +64,14 @@ export interface IconProps {
   name: IconName;
   size?: number;
   class?: string;
+  style?: { tintColor?: string };
 }
 
 export function Icon(props: IconProps) {
   return (
     <Image
       src={svgUri(props.name, 1.9)}
-      style={{ width: props.size ?? 16, height: props.size ?? 16 }}
+      style={{ width: props.size ?? 16, height: props.size ?? 16, ...props.style }}
       class={props.class ?? "text-ink-light dark:text-ink-dark"}
       accessibilityElementsHidden
     />

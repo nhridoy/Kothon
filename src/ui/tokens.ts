@@ -9,16 +9,16 @@
  */
 
 export const T = {
-  // Opaque work canvas behind glass content
+  // App background
   surface: "bg-surface-light dark:bg-surface-dark",
 
-  // Native glass surfaces
-  glassSurface: "glass backdrop-blur-xl corner-round",
-  glassSoft: "glass-clear backdrop-blur-xl corner-round",
-  glassControl: "glass backdrop-blur-xl corner-round",
-  glassField: "glass backdrop-blur-xl corner-round",
-  card: "glass backdrop-blur-xl corner-squircle rounded-card",
-  cardSoft: "glass-clear backdrop-blur-xl corner-squircle rounded-card",
+  // Solid Apple-style surfaces
+  glassSurface: "bg-card-light dark:bg-card-dark rounded-card shadow-sm",
+  glassSoft: "bg-card-light dark:bg-card-dark rounded-card",
+  glassControl: "bg-card-light dark:bg-card-dark rounded-control border border-line-light dark:border-line-dark",
+  glassField: "bg-card-light dark:bg-card-dark rounded-control border border-line-light dark:border-line-dark",
+  card: "bg-card-light dark:bg-card-dark rounded-card shadow-sm",
+  cardSoft: "bg-card-light dark:bg-card-dark rounded-card",
   hairline: "border-line-light dark:border-line-dark",
   divider: "h-px bg-line-light/80 dark:bg-white/10",
 

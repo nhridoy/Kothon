@@ -20,35 +20,22 @@ export interface ButtonProps {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: `${T.glassControl} text-white hover:bg-white/10`,
-  secondary: `${T.glassControl} text-ink-light dark:text-ink-dark hover:bg-white/15 dark:hover:bg-white/10`,
-  ghost: "bg-transparent text-subtle-light dark:text-subtle-dark hover:bg-black/5 dark:hover:bg-white/10 hover:text-ink-light dark:hover:text-ink-dark",
-  danger: "glass backdrop-blur-xl corner-round text-recording hover:bg-recording/10",
-  warning: `${T.glassControl} text-white hover:bg-white/10`,
-  recording: `${T.glassControl} text-recording hover:bg-recording/10`,
+  primary: "bg-accent-light dark:bg-accent-dark text-white hover:bg-accent-hover-light dark:hover:bg-accent-hover-dark rounded-control",
+  secondary: "bg-card-light dark:bg-card-dark text-ink-light dark:text-ink-dark border border-line-light dark:border-line-dark hover:bg-black/5 dark:hover:bg-white/10 rounded-control",
+  ghost: "bg-transparent text-subtle-light dark:text-subtle-dark hover:bg-black/5 dark:hover:bg-white/10 hover:text-ink-light dark:hover:text-ink-dark rounded-control",
+  danger: "bg-transparent text-recording hover:bg-recording/10 rounded-control",
+  warning: "bg-warning text-white hover:opacity-90 rounded-control",
+  recording: "bg-recording/10 text-recording hover:bg-recording/15 rounded-control",
 };
 
 function variantStyle(variant: ButtonVariant) {
-  switch (variant) {
-    case "primary":
-      return glassInteractive("rgba(37, 99, 235, 0.72)");
-    case "warning":
-      return glassInteractive("rgba(217, 119, 6, 0.72)");
-    case "recording":
-      return glassInteractive("rgba(239, 68, 68, 0.16)");
-    case "danger":
-      return glassInteractive("rgba(239, 68, 68, 0.14)");
-    case "secondary":
-      return glassInteractive();
-    case "ghost":
-      return undefined;
-  }
+  return undefined;
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-7 px-2.5 gap-1.5 rounded-full text-xs font-medium",
-  md: "h-9 px-3.5 gap-2 rounded-full text-sm font-medium",
-  lg: "h-11 px-5 gap-2 rounded-full text-sm font-semibold",
+  sm: "h-7 px-2.5 gap-1.5 rounded-control text-xs font-medium",
+  md: "h-9 px-3.5 gap-2 rounded-control text-sm font-medium",
+  lg: "h-11 px-5 gap-2 rounded-control text-sm font-semibold",
 };
 
 export function Button(props: ButtonProps) {
