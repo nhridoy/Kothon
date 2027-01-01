@@ -47,7 +47,7 @@ test("renders Kothon home and switches across all desktop tabs", async () => {
     platform: "macos",
     width: 960,
     height: 700,
-    storage: { "dictation.trayOnly": "false" },
+    storage: { "dictation.trayOnly": "false", "onboarding.completed": "true" },
     modules: {
       "voice-core": MOCK_VOICE_CORE,
     },
@@ -55,7 +55,7 @@ test("renders Kothon home and switches across all desktop tabs", async () => {
 
   await app.waitFor("Kothon");
   await app.waitFor("Idle");
-  await app.waitFor("Test Mic / Start Dictation");
+  await app.waitFor("Hold to Talk");
 
   await app.press("Languages");
   await app.waitFor("English");

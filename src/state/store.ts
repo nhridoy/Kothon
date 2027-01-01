@@ -75,6 +75,7 @@ const SAVE_FAILED_AUDIO_STORAGE_KEY = "dictation.saveFailedAudio";
 const QUIET_AUDIO_STORAGE_KEY = "dictation.quietAudio";
 const MICROPHONE_STORAGE_KEY = "dictation.microphone";
 const TRAY_ONLY_STORAGE_KEY = "dictation.trayOnly";
+const ONBOARDING_STORAGE_KEY = "onboarding.completed";
 
 export interface DiagnosticEntry {
   time: string;
@@ -128,6 +129,9 @@ export const mainWindowMounted = signal<boolean>(false);
 // Tray-only mode: keep the app in the menu bar / system tray.
 export const trayOnly = signal<boolean>(true);
 
+// First-run onboarding.
+export const onboardingOpen = signal<boolean>(false);
+
 // Last 10 timing attempts, kept in memory only (no audio or text).
 export const diagnostics = signal<DiagnosticEntry[]>([]);
 
@@ -151,7 +155,7 @@ export const editingTranscriptText = signal<string>("");
 
 // Settings state
 export const hotkey = signal<string>(APP_CONFIG.DEFAULT_HOTKEY);
-export const holdToTalk = signal<boolean>(false);
+export const holdToTalk = signal<boolean>(true);
 export const detectionSpeed = signal<DetectionSpeed>("balanced");
 export const launchAtStartup = signal<boolean>(false);
 export const autoPunctuation = signal<boolean>(true);
@@ -365,8 +369,8 @@ export async function initStore(): Promise<void> {
     hotkey.set(savedHotkey.trim());
   }
   const savedHold = await loadSetting(HOLD_STORAGE_KEY);
-  if (savedHold === "true") {
-    holdToTalk.set(true);
+  if (savedHold === "false") {
+    holdToTalk.set(false);
   }
   const savedDetection = await loadSetting(DETECTION_SPEED_STORAGE_KEY);
   if (savedDetection === "fast" || savedDetection === "balanced" || savedDetection === "accurate") {
@@ -434,6 +438,13 @@ export async function initStore(): Promise<void> {
     mainWindowMounted.set(false);
     mainWindowOpen.set(false);
   } else {
+    mainWindowMounted.set(true);
+    mainWindowOpen.set(true);
+  }
+
+  const onboardingDone = await loadSetting(ONBOARDING_STORAGE_KEY);
+  if (onboardingDone !== "true") {
+    onboardingOpen.set(true);
     mainWindowMounted.set(true);
     mainWindowOpen.set(true);
   }
@@ -1345,6 +1356,11 @@ export async function updateTrayOnly(enabled: boolean): Promise<void> {
   configureTrayOnlyMode(enabled);
   mainWindowMounted.set(true);
   mainWindowOpen.set(!enabled);
+}
+
+export async function completeOnboarding(): Promise<void> {
+  onboardingOpen.set(false);
+  await saveSetting(ONBOARDING_STORAGE_KEY, "true");
 }
 
 export async function toggleLaunchAtStartup(enabled: boolean): Promise<void> {

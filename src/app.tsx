@@ -16,6 +16,7 @@ import { Haptics, Icon as TabIcon, TabBar, type TabBarItem } from "nsh/mobile";
 import { APP_CONFIG } from "./config/app";
 import { VoiceIndicator } from "./components/VoiceIndicator";
 import { HomeScreen } from "./screens/HomeScreen";
+import { OnboardingScreen } from "./screens/OnboardingScreen";
 import { LanguagesScreen } from "./screens/LanguagesScreen";
 import { SavedScreen } from "./screens/SavedScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
@@ -28,6 +29,7 @@ import {
   initStore,
   mainWindowMounted,
   mainWindowOpen,
+  onboardingOpen,
   panelOpen,
   premiumEnabled,
   toggleDictation,
@@ -318,6 +320,7 @@ function MobileShell() {
 }
 
 export function App() {
+  if (onboardingOpen()) return <OnboardingScreen />;
   const nativeMobile = platform.os === "ios" || platform.os === "android";
 
   if (nativeMobile) return <MobileShell />;
