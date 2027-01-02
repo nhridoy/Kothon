@@ -4,19 +4,33 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish assets to (for example v0.1.0)"
+        required: true
+        default: "v0.1.0"
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   macos:
-    name: Build (macOS universal)
-    runs-on: macos-latest
+    name: Build (macOS ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+            platform: aarch64
+          - runner: macos-26-intel
+            arch: x86_64
+            platform: x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Add Rust targets
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
@@ -30,10 +44,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${MACOS_SIGN_IDENTITY}" ]; then
-            nsh package --target macos --arch universal --sign "${MACOS_SIGN_IDENTITY}"
+            nsh package --target macos --arch ${{ matrix.arch }} --sign "${MACOS_SIGN_IDENTITY}"
           else
             echo "::warning::MACOS_SIGN_IDENTITY not set; producing an ad-hoc signed package."
-            nsh package --target macos --arch universal --sign -
+            nsh package --target macos --arch ${{ matrix.arch }} --sign -
           fi
       - name: Make DMG installer
         env:
@@ -47,7 +61,7 @@ jobs:
           trap 'rm -rf "$stage"' EXIT
           cp -R "$app" "$stage/Kothon.app"
           ln -s /Applications "$stage/Applications"
-          dmg=".nsh/out/Kothon-${version}-macos-universal.dmg"
+          dmg=".nsh/out/Kothon-${version}-macos-${{ matrix.arch }}.dmg"
           rm -f "$dmg"
           hdiutil create -volname "Kothon" -srcfolder "$stage" -ov -format UDZO "$dmg"
           if [ -n "${MACOS_SIGN_IDENTITY}" ]; then
@@ -58,20 +72,20 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           version=$(jq -r .version nsh.json)
-          for f in \
-            ".nsh/out/Kothon-${version}-macos-aarch64.tar.gz" \
-            ".nsh/out/Kothon-${version}-macos-x86_64.tar.gz" \
-            ".nsh/out/Kothon-macos.map" \
-            ".nsh/out/Kothon-${version}-macos-universal.dmg"; do
+          tar=".nsh/out/Kothon-${version}-macos-${{ matrix.platform }}.tar.gz"
+          map=".nsh/out/Kothon-macos.map"
+          dmg=".nsh/out/Kothon-${version}-macos-${{ matrix.arch }}.dmg"
+          for f in "$tar" "$map" "$dmg"; do
             test -f "$f"
-            cp "$f" dist/
           done
-          if [ -f .nsh/out/.nsh-updater.json ]; then
-            cp .nsh/out/.nsh-updater.json dist/
+          cp "$tar" "$dmg" dist/
+          cp "$map" "dist/Kothon-macos-${{ matrix.arch }}.map"
+          if [ "${{ matrix.arch }}" = "x86_64" ] && [ -f .nsh/out/.nsh-updater.json ]; then
+            cp .nsh/out/.nsh-updater.json dist/default.nsh-updater.json
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: kothon-macos
+          name: kothon-macos-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
 
@@ -194,7 +208,7 @@ jobs:
 
   release:
     name: Publish release assets
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     needs: [macos, linux, windows]
     runs-on: ubuntu-latest
     steps:
@@ -204,4 +218,7 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name || inputs.tag }}
           files: dist/*
+          fail_on_unmatched_files: true
+          overwrite_files: true
