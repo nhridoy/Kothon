@@ -80,6 +80,7 @@ test("renders Kothon home and switches across all desktop tabs", async () => {
   await app.waitFor("Add Word");
   await app.waitFor("DIAGNOSTICS");
   await app.waitFor("No diagnostics yet.");
+  app.dispose();
 });
 
 test("finishes onboarding and opens the home screen", async () => {
@@ -97,4 +98,5 @@ test("finishes onboarding and opens the home screen", async () => {
   await app.press("Finish onboarding");
   await app.waitFor("Idle");
   await app.waitFor("Hold to Talk");
+  app.dispose();
 });
