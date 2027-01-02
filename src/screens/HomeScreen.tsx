@@ -138,7 +138,7 @@ export function HomeScreen() {
                 <Text class={`text-xs ${T.textMuted}`}>
                   {!permissions().microphone
                     ? "Kothon listens through the microphone to transcribe speech. Audio stays on this device."
-                    : "Allow Accessibility to type directly into other apps (clipboard fallback remains active)."}
+                    : "Accessibility lets Kothon type transcribed text into the app you're focused on. If the toggle is already on after an update, remove Kothon from the Accessibility list and add it again."}
                 </Text>
               </View>
             </View>

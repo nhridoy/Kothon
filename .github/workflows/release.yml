@@ -8,15 +8,34 @@ on:
       tag:
         description: "Release tag to publish assets to (for example v0.1.1)"
         required: true
-        default: "v0.1.2"
+        default: "v0.1.5"
         type: string
 
 permissions:
   contents: write
 
 jobs:
+  verify:
+    name: Type check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libdbus-1-dev libasound2-dev pkg-config
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.12.0"
+      - name: Type check
+        run: nsh check
+      - name: Run tests
+        run: nsh test
+
   macos:
     name: Build (macOS ${{ matrix.arch }})
+    needs: verify
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -29,15 +48,11 @@ jobs:
             arch: x86_64
             platform: x86_64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
-      - name: Type check
-        run: nsh check
-      - name: Run tests
-        run: nsh test
       - name: Build and package
         env:
           MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
@@ -83,7 +98,7 @@ jobs:
           if [ "${{ matrix.arch }}" = "x86_64" ] && [ -f .nsh/out/.nsh-updater.json ]; then
             cp .nsh/out/.nsh-updater.json dist/default.nsh-updater.json
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kothon-macos-${{ matrix.arch }}
           path: dist/*
@@ -91,6 +106,7 @@ jobs:
 
   linux:
     name: Build (Linux ${{ matrix.arch }})
+    needs: verify
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -101,7 +117,7 @@ jobs:
           - runner: ubuntu-24.04-arm
             arch: arm64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - name: Install system dependencies
         run: |
@@ -110,10 +126,6 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
-      - name: Type check
-        run: nsh check
-      - name: Run tests
-        run: nsh test
       - name: Build and package
         run: nsh package --target linux --format deb
       - name: Stage release files
@@ -133,7 +145,7 @@ jobs:
           done
           cp "$tar" "$deb" dist/
           cp "$map" "dist/Kothon-linux-${{ matrix.arch }}.map"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kothon-linux-${{ matrix.arch }}
           path: dist/*
@@ -141,6 +153,7 @@ jobs:
 
   windows:
     name: Build (Windows ${{ matrix.arch }})
+    needs: verify
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -151,15 +164,11 @@ jobs:
           - runner: windows-11-arm
             arch: arm64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: native-shell/setup-nsh@v1
         with:
           version: "0.12.0"
-      - name: Type check
-        run: nsh check
-      - name: Run tests
-        run: nsh test
       - name: Build and package
         env:
           WINDOWS_CERT_PATH: ${{ secrets.WINDOWS_CERT_PATH }}
@@ -200,7 +209,7 @@ jobs:
           if ($env:WINDOWS_CERT_PATH -and (Test-Path ".nsh/out/Kothon.msix")) {
             Copy-Item ".nsh/out/Kothon.msix" "dist/Kothon-$version-windows-$arch.msix"
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kothon-windows-${{ matrix.arch }}
           path: dist/*
@@ -212,7 +221,7 @@ jobs:
     needs: [macos, linux, windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
@@ -231,7 +240,7 @@ jobs:
           echo "$UPDATE_SECRET" | base64 -d > /tmp/update.secret
           cd dist
           nsh update-manifest *.tar.gz *.zip --key /tmp/update.secret || echo "::warning::update manifest generation failed"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name || inputs.tag }}
           files: dist/*

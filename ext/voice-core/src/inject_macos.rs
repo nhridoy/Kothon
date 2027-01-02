@@ -26,15 +26,25 @@ mod imp {
     type Sel = *mut c_void;
     type Class = *mut c_void;
 
-    const K_CG_HID_EVENT_TAP: CGEventTapLocation = 0;
+    const K_CG_SESSION_EVENT_TAP: CGEventTapLocation = 1;
+    const K_CG_EVENT_SOURCE_STATE_COMBINED_SESSION: i32 = 0;
     const K_CG_EVENT_FLAG_MASK_COMMAND: CGEventFlags = 0x0010_0000;
     const KEY_V: CGKeyCode = 9;
     const AV_MEDIA_TYPE_AUDIO: &[u8] = b"soun\0";
+    const AX_ERROR_SUCCESS: i32 = 0;
+    const AX_ERROR_NO_VALUE: i32 = -25212;
+    const CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
 
     #[link(name = "ApplicationServices", kind = "framework")]
     unsafe extern "C" {
         fn AXIsProcessTrusted() -> bool;
         fn AXIsProcessTrustedWithOptions(options: CFDictionaryRef) -> bool;
+        fn AXUIElementCreateSystemWide() -> CFTypeRef;
+        fn AXUIElementCopyAttributeValue(
+            element: CFTypeRef,
+            attribute: CFTypeRef,
+            value: *mut CFTypeRef,
+        ) -> i32;
         static kAXTrustedCheckOptionPrompt: CFTypeRef;
     }
 
@@ -54,6 +64,11 @@ mod imp {
             value_callbacks: CFTypeRef,
         ) -> CFDictionaryRef;
         fn CFRelease(cf: CFTypeRef);
+        fn CFStringCreateWithCString(
+            allocator: CFTypeRef,
+            c_str: *const c_char,
+            encoding: u32,
+        ) -> CFTypeRef;
         static kCFBooleanTrue: CFBooleanRef;
         static kCFTypeDictionaryKeyCallBacks: c_void;
         static kCFTypeDictionaryValueCallBacks: c_void;
@@ -61,6 +76,7 @@ mod imp {
 
     #[link(name = "CoreGraphics", kind = "framework")]
     unsafe extern "C" {
+        fn CGEventSourceCreate(state_id: i32) -> CGEventSourceRef;
         fn CGEventCreateKeyboardEvent(
             source: CGEventSourceRef,
             virtual_key: CGKeyCode,
@@ -207,9 +223,38 @@ mod imp {
         unsafe { IsSecureEventInputEnabled() != 0 }
     }
 
-    /// Queries macOS Accessibility permission via `AXIsProcessTrusted`.
+    /// Queries macOS Accessibility permission via `AXIsProcessTrusted`, falling
+    /// back to an AX API probe for ad-hoc signed builds where the check can
+    /// report false even after the user grants access.
     pub fn accessibility_authorized() -> bool {
-        unsafe { AXIsProcessTrusted() }
+        unsafe {
+            if AXIsProcessTrusted() {
+                return true;
+            }
+            let element = AXUIElementCreateSystemWide();
+            let attr = CFStringCreateWithCString(
+                std::ptr::null(),
+                c"AXFocusedApplication".as_ptr(),
+                CF_STRING_ENCODING_UTF8,
+            );
+            if element.is_null() || attr.is_null() {
+                if !element.is_null() {
+                    CFRelease(element);
+                }
+                if !attr.is_null() {
+                    CFRelease(attr);
+                }
+                return false;
+            }
+            let mut value: CFTypeRef = std::ptr::null();
+            let err = AXUIElementCopyAttributeValue(element, attr, &mut value);
+            if !value.is_null() {
+                CFRelease(value);
+            }
+            CFRelease(attr);
+            CFRelease(element);
+            err == AX_ERROR_SUCCESS || err == AX_ERROR_NO_VALUE
+        }
     }
 
     /// Prompts the user for macOS Accessibility permission via system dialog.
@@ -233,18 +278,34 @@ mod imp {
         }
     }
 
-    /// Injects text using Unicode CGEvents, falling back to Cmd+V with clipboard save/restore.
+    /// Injects text into the focused app. Clipboard paste is the primary path
+    /// when allowed (more reliable in browsers/Electron apps); direct Unicode
+    /// keystrokes are used when clipboard paste is disabled or unavailable.
     pub fn inject_text(text: &str, allow_clipboard_fallback: bool) -> Result<&'static str, String> {
         if text.is_empty() {
             return Ok("unicode");
         }
         if !accessibility_authorized() {
             if allow_clipboard_fallback {
-                return inject_via_clipboard(text);
+                if let Ok(mut cb) = Clipboard::new() {
+                    let _ = cb.set_text(text.to_string());
+                }
+                return Err(
+                    "Accessibility permission is required to type into other apps. Text was copied to the clipboard."
+                        .to_string(),
+                );
             }
             return Err("Accessibility permission is required to type text".to_string());
         }
+        if allow_clipboard_fallback {
+            if let Ok(method) = inject_via_clipboard(text) {
+                return Ok(method);
+            }
+        }
+        inject_unicode(text)
+    }
 
+    fn inject_unicode(text: &str) -> Result<&'static str, String> {
         // Send in <=20-unit chunks without splitting UTF-16 surrogate pairs.
         const MAX_UNITS: usize = 20;
         let mut chunk: Vec<UniChar> = Vec::with_capacity(MAX_UNITS);
@@ -252,25 +313,22 @@ mod imp {
             let mut units = [0u16; 2];
             let encoded = ch.encode_utf16(&mut units);
             if chunk.len() + encoded.len() > MAX_UNITS && !chunk.is_empty() {
-                send_unicode_chunk(&chunk, text, allow_clipboard_fallback)?;
+                send_unicode_chunk(&chunk)?;
                 chunk.clear();
             }
             chunk.extend_from_slice(encoded);
         }
         if !chunk.is_empty() {
-            send_unicode_chunk(&chunk, text, allow_clipboard_fallback)?;
+            send_unicode_chunk(&chunk)?;
         }
         Ok("unicode")
     }
 
-    fn send_unicode_chunk(
-        chunk: &[UniChar],
-        full_text: &str,
-        allow_clipboard_fallback: bool,
-    ) -> Result<(), String> {
+    fn send_unicode_chunk(chunk: &[UniChar]) -> Result<(), String> {
         unsafe {
-            let down = CGEventCreateKeyboardEvent(std::ptr::null_mut(), 0, true);
-            let up = CGEventCreateKeyboardEvent(std::ptr::null_mut(), 0, false);
+            let source = CGEventSourceCreate(K_CG_EVENT_SOURCE_STATE_COMBINED_SESSION);
+            let down = CGEventCreateKeyboardEvent(source, 0, true);
+            let up = CGEventCreateKeyboardEvent(source, 0, false);
             if down.is_null() || up.is_null() {
                 if !down.is_null() {
                     CFRelease(down as CFTypeRef);
@@ -278,43 +336,48 @@ mod imp {
                 if !up.is_null() {
                     CFRelease(up as CFTypeRef);
                 }
-                if allow_clipboard_fallback {
-                    return inject_via_clipboard(full_text).map(|_| ());
+                if !source.is_null() {
+                    CFRelease(source as CFTypeRef);
                 }
                 return Err("Failed to create CGEvent for text injection".to_string());
             }
             CGEventKeyboardSetUnicodeString(down, chunk.len(), chunk.as_ptr());
             CGEventKeyboardSetUnicodeString(up, chunk.len(), chunk.as_ptr());
-            CGEventPost(K_CG_HID_EVENT_TAP, down);
-            CGEventPost(K_CG_HID_EVENT_TAP, up);
+            // Do not inherit modifiers held at post time (for example the
+            // hold-to-talk hotkey), which would turn text into shortcuts.
+            CGEventSetFlags(down, 0);
+            CGEventSetFlags(up, 0);
+            CGEventPost(K_CG_SESSION_EVENT_TAP, down);
+            CGEventPost(K_CG_SESSION_EVENT_TAP, up);
             CFRelease(down as CFTypeRef);
             CFRelease(up as CFTypeRef);
+            if !source.is_null() {
+                CFRelease(source as CFTypeRef);
+            }
         }
-        std::thread::sleep(Duration::from_millis(2));
+        std::thread::sleep(Duration::from_millis(3));
         Ok(())
     }
 
     fn inject_via_clipboard(text: &str) -> Result<&'static str, String> {
+        if !accessibility_authorized() {
+            return Err("Accessibility permission is required to paste text".to_string());
+        }
         let mut cb = Clipboard::new().map_err(|e| format!("Clipboard unavailable: {e}"))?;
         let previous = cb.get_text().ok();
         cb.set_text(text.to_string())
             .map_err(|e| format!("Failed to write clipboard: {e}"))?;
 
-        if !accessibility_authorized() {
-            // Without Accessibility no Cmd+V can be sent; leave the text on the clipboard
-            // so the user can paste it manually, and do not clobber it with a delayed restore.
-            return Ok("clipboard");
-        }
-
         let mut posted = false;
         unsafe {
-            let down = CGEventCreateKeyboardEvent(std::ptr::null_mut(), KEY_V, true);
-            let up = CGEventCreateKeyboardEvent(std::ptr::null_mut(), KEY_V, false);
+            let source = CGEventSourceCreate(K_CG_EVENT_SOURCE_STATE_COMBINED_SESSION);
+            let down = CGEventCreateKeyboardEvent(source, KEY_V, true);
+            let up = CGEventCreateKeyboardEvent(source, KEY_V, false);
             if !down.is_null() && !up.is_null() {
                 CGEventSetFlags(down, K_CG_EVENT_FLAG_MASK_COMMAND);
                 CGEventSetFlags(up, K_CG_EVENT_FLAG_MASK_COMMAND);
-                CGEventPost(K_CG_HID_EVENT_TAP, down);
-                CGEventPost(K_CG_HID_EVENT_TAP, up);
+                CGEventPost(K_CG_SESSION_EVENT_TAP, down);
+                CGEventPost(K_CG_SESSION_EVENT_TAP, up);
                 posted = true;
             }
             if !down.is_null() {
@@ -323,12 +386,15 @@ mod imp {
             if !up.is_null() {
                 CFRelease(up as CFTypeRef);
             }
+            if !source.is_null() {
+                CFRelease(source as CFTypeRef);
+            }
         }
 
         if posted {
             if let Some(prev) = previous {
                 std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_millis(500));
+                    std::thread::sleep(Duration::from_millis(700));
                     if let Ok(mut cb) = Clipboard::new() {
                         let _ = cb.set_text(prev);
                     }
@@ -336,11 +402,10 @@ mod imp {
             }
             Ok("clipboard")
         } else {
-            // Clipboard paste could not be sent; try direct Unicode typing.
-            match inject_text(text, false) {
-                Ok(method) => Ok(method),
-                Err(_) => Err("Failed to paste or type text into the active app".to_string()),
+            if let Some(prev) = previous {
+                let _ = cb.set_text(prev);
             }
+            Err("Failed to send paste keystroke".to_string())
         }
     }
 }

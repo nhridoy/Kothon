@@ -102,7 +102,7 @@ function detectionDetail(speed: DetectionSpeed): string {
 export function SettingsScreen() {
   const atDefaults = () =>
     hotkey() === APP_CONFIG.DEFAULT_HOTKEY &&
-    !holdToTalk() &&
+    holdToTalk() &&
     detectionSpeed() === "balanced" &&
     !launchAtStartup() &&
     autoPunctuation() &&
@@ -339,9 +339,9 @@ export function SettingsScreen() {
 
           <View class="flex-row items-center justify-between gap-3">
             <View class="flex-1 gap-0.5">
-              <Text class={`text-sm font-medium ${T.textPrimary}`}>Clipboard Fallback</Text>
+              <Text class={`text-sm font-medium ${T.textPrimary}`}>Paste via Clipboard</Text>
               <Text class={`text-xs leading-5 ${T.textMuted}`}>
-                On: if typing into the active app is blocked, put the text on the clipboard and paste it. Off: only type text directly.
+                On: paste text into the active app through the clipboard and restore your clipboard afterwards. Off: type with synthetic key events, which some apps ignore.
               </Text>
             </View>
             <Switch

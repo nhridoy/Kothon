@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO="nhridoy/Kothon"
-VERSION="${KOTHON_VERSION:-0.1.2}"
+VERSION="${KOTHON_VERSION:-0.1.5}"
 TAG="v${VERSION}"
 
 OS="$(uname -s)"

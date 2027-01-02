@@ -106,7 +106,8 @@ export const lastCopied = signal(false);
 export const livePreview = signal<string>("");
 
 // Streaming text injection while dictating (words appear as spoken).
-export const streamingInjection = signal<boolean>(true);
+// Off by default: inject once on release so clipboard paste cannot race itself.
+export const streamingInjection = signal<boolean>(false);
 
 // Suggested language id when speech does not match the active model pack.
 export const languageSuggestion = signal<string | null>(null);
@@ -275,7 +276,7 @@ function desktopCallbacks() {
       activeTab.set("settings");
       void requestAccessibilityPermission();
       statusNotice.set(
-        "Requested Accessibility access. If no prompt appears, enable Kothon in System Settings > Privacy & Security > Accessibility."
+        "Requested Accessibility access. If the warning stays, remove Kothon from System Settings > Privacy & Security > Accessibility and add it again."
       );
     },
     onShowPanel: () => {
@@ -416,8 +417,8 @@ export async function initStore(): Promise<void> {
     autoPunctuation.set(false);
   }
   const savedStreaming = await loadSetting(STREAMING_INJECTION_STORAGE_KEY);
-  if (savedStreaming === "false") {
-    streamingInjection.set(false);
+  if (savedStreaming === "true") {
+    streamingInjection.set(true);
   }
   const savedClipboardFallback = await loadSetting(CLIPBOARD_FALLBACK_STORAGE_KEY);
   if (savedClipboardFallback === "false") {
@@ -1385,8 +1386,8 @@ export async function resetAllSettings(): Promise<void> {
   if (launchAtStartup()) {
     await toggleLaunchAtStartup(false);
   }
-  if (holdToTalk()) {
-    await updateHoldToTalk(false);
+  if (!holdToTalk()) {
+    await updateHoldToTalk(true);
   }
   if (hotkey() !== APP_CONFIG.DEFAULT_HOTKEY) {
     await resetHotkey();

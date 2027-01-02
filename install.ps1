@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $Repo = "nhridoy/Kothon"
-$Version = if ($env:KOTHON_VERSION) { $env:KOTHON_VERSION } else { "0.1.2" }
+$Version = if ($env:KOTHON_VERSION) { $env:KOTHON_VERSION } else { "0.1.5" }
 $Tag = "v$Version"
 
 $Arch = $env:PROCESSOR_ARCHITECTURE
