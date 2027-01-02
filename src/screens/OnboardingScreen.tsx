@@ -1,5 +1,6 @@
 import { Scroll, Text, View } from "nsh";
 import { ShortcutInput, Tab, Tabs } from "nsh/base";
+import { titleBar } from "nsh/desktop";
 import { APP_CONFIG } from "../config/app";
 import {
   autoLanguage,
@@ -29,9 +30,24 @@ const DETECTION_OPTIONS: ReadonlyArray<{ id: DetectionSpeed; label: string }> = 
 ];
 
 export function OnboardingScreen() {
+  const tb = titleBar();
   return (
-    <Scroll class="flex-1">
-      <View class="flex-col gap-4 p-5">
+    <View class="flex-1 flex-col">
+      <View
+        desktop={{ windowDrag: true }}
+        class="flex-row items-center"
+        style={{
+          height: tb.height || 44,
+          paddingLeft: Math.max((tb.left || 78) + 12, 90),
+          paddingRight: 12,
+        }}
+      >
+        <Text class={`text-sm font-semibold tracking-tight ${T.textPrimary}`}>
+          {APP_CONFIG.APP_NAME}
+        </Text>
+      </View>
+      <Scroll class="flex-1">
+        <View class="flex-col gap-4 px-5 pb-5">
         <View class="gap-1">
           <Text class={`text-2xl font-semibold ${T.textPrimary}`}>
             Welcome to Kothon
@@ -157,7 +173,8 @@ export function OnboardingScreen() {
           <Icon name="check" size={16} class="text-white" style={{ tintColor: "white" }} />
           <ButtonLabel>Get Started</ButtonLabel>
         </Button>
-      </View>
-    </Scroll>
+        </View>
+      </Scroll>
+    </View>
   );
 }

@@ -319,12 +319,18 @@ function MobileShell() {
   );
 }
 
-export function App() {
-  if (onboardingOpen()) return <OnboardingScreen />;
+function MainShell() {
   const nativeMobile = platform.os === "ios" || platform.os === "android";
-
   if (nativeMobile) return <MobileShell />;
   return windowSize().width < 600 ? <CompactShell /> : <DesktopShell />;
+}
+
+export function App() {
+  return (
+    <If when={onboardingOpen()} else={<MainShell />}>
+      <OnboardingScreen />
+    </If>
+  );
 }
 
 const INDICATOR_SIZE = { width: 420, height: 200 };

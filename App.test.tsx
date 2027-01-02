@@ -81,3 +81,20 @@ test("renders Kothon home and switches across all desktop tabs", async () => {
   await app.waitFor("DIAGNOSTICS");
   await app.waitFor("No diagnostics yet.");
 });
+
+test("finishes onboarding and opens the home screen", async () => {
+  const app = await open("./App.tsx", {
+    platform: "macos",
+    width: 960,
+    height: 700,
+    storage: { "dictation.trayOnly": "false" },
+    modules: {
+      "voice-core": MOCK_VOICE_CORE,
+    },
+  });
+
+  await app.waitFor("Welcome to Kothon");
+  await app.press("Finish onboarding");
+  await app.waitFor("Idle");
+  await app.waitFor("Hold to Talk");
+});
