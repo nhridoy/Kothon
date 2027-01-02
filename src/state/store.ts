@@ -273,7 +273,7 @@ function desktopCallbacks() {
     },
     onFixAccessibility: () => {
       activeTab.set("settings");
-      void requestPermissions();
+      void requestAccessibilityPermission();
       statusNotice.set(
         "Requested Accessibility access. If no prompt appears, enable Kothon in System Settings > Privacy & Security > Accessibility."
       );
@@ -315,6 +315,36 @@ export async function requestPermissions(): Promise<void> {
     const next = bridge.requestPermissions();
     permissions.set(next);
     if (!next.microphone || !next.accessibility) {
+      for (const delay of [1000, 3000, 8000]) {
+        setTimeout(() => void refreshPermissions(), delay);
+      }
+    }
+  } catch (err) {
+    activeError.set(parseCoreError(err).message);
+  }
+}
+
+export async function requestMicrophonePermission(): Promise<void> {
+  activeError.set(null);
+  try {
+    const next = bridge.requestMicrophonePermission();
+    permissions.set(next);
+    if (!next.microphone) {
+      for (const delay of [1000, 3000, 8000]) {
+        setTimeout(() => void refreshPermissions(), delay);
+      }
+    }
+  } catch (err) {
+    activeError.set(parseCoreError(err).message);
+  }
+}
+
+export async function requestAccessibilityPermission(): Promise<void> {
+  activeError.set(null);
+  try {
+    const next = bridge.requestAccessibilityPermission();
+    permissions.set(next);
+    if (!next.accessibility) {
       for (const delay of [1000, 3000, 8000]) {
         setTimeout(() => void refreshPermissions(), delay);
       }

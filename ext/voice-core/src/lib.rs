@@ -344,6 +344,48 @@ fn request_permissions_impl() -> Permissions {
     }
 }
 
+fn request_microphone_permission_impl() -> Permissions {
+    #[cfg(target_os = "macos")]
+    {
+        Permissions {
+            microphone: inject_macos::request_microphone_permission(),
+            accessibility: inject_macos::accessibility_authorized(),
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        Permissions {
+            microphone: inject_win::request_microphone_permission(),
+            accessibility: inject_win::accessibility_authorized(),
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        permissions_impl()
+    }
+}
+
+fn request_accessibility_permission_impl() -> Permissions {
+    #[cfg(target_os = "macos")]
+    {
+        Permissions {
+            microphone: inject_macos::microphone_authorized(),
+            accessibility: inject_macos::request_accessibility_permission(),
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        Permissions {
+            microphone: inject_win::microphone_authorized(),
+            accessibility: inject_win::request_accessibility_permission(),
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        permissions_impl()
+    }
+}
+
 fn list_models_impl() -> Result<Vec<ModelStatus>, CoreError> {
     let data_dir = resolve_data_dir()?;
     let catalog = load_catalog()?;
@@ -1250,6 +1292,16 @@ impl VoiceCore {
     /// Requests OS microphone and accessibility permissions where supported.
     pub fn request_permissions() -> Result<Permissions, CoreError> {
         Ok(request_permissions_impl())
+    }
+
+    /// Requests only microphone permission where supported.
+    pub fn request_microphone_permission() -> Result<Permissions, CoreError> {
+        Ok(request_microphone_permission_impl())
+    }
+
+    /// Requests only accessibility permission where supported.
+    pub fn request_accessibility_permission() -> Result<Permissions, CoreError> {
+        Ok(request_accessibility_permission_impl())
     }
 
     /// Lists all TinyASR language packs with download, active, and lock status.

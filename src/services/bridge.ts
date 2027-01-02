@@ -102,6 +102,20 @@ export const bridge = {
     return VoiceCore.requestPermissions();
   },
 
+  requestMicrophonePermission(): Permissions {
+    if (typeof VoiceCore.requestMicrophonePermission !== "function") {
+      return this.requestPermissions();
+    }
+    return VoiceCore.requestMicrophonePermission();
+  },
+
+  requestAccessibilityPermission(): Permissions {
+    if (typeof VoiceCore.requestAccessibilityPermission !== "function") {
+      return this.requestPermissions();
+    }
+    return VoiceCore.requestAccessibilityPermission();
+  },
+
   async listModels(): Promise<ModelStatus[]> {
     const items = await VoiceCore.listModels();
     return items.map((m) => ({

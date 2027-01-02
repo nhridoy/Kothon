@@ -33,6 +33,8 @@ import {
   models,
   permissions,
   recoveryInfo,
+  requestAccessibilityPermission,
+  requestMicrophonePermission,
   requestPermissions,
   retryRecovery,
   rewriteTranscriptItem,
@@ -144,7 +146,11 @@ export function HomeScreen() {
               size="sm"
               variant="warning"
               accessibilityLabel="Grant OS permissions"
-              onPress={() => void requestPermissions()}
+              onPress={() =>
+                void (!permissions().microphone
+                  ? requestMicrophonePermission()
+                  : requestAccessibilityPermission())
+              }
               class="self-start"
             >
               <ButtonLabel>Grant Access</ButtonLabel>

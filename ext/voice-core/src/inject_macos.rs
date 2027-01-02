@@ -111,18 +111,37 @@ mod imp {
         MIC_PROMPT_DONE.store(true, Ordering::SeqCst);
     }
 
-    fn mic_completion_block() -> Block {
-        static DESCRIPTOR: BlockDescriptor = BlockDescriptor {
-            reserved: 0,
-            size: std::mem::size_of::<Block>() as u64,
-        };
-        Block {
-            isa: &raw const _NSConcreteStackBlock as *const c_void,
-            flags: 0,
-            reserved: 0,
-            invoke: mic_prompt_completion,
-            descriptor: &DESCRIPTOR,
+    static MIC_DESCRIPTOR: BlockDescriptor = BlockDescriptor {
+        reserved: 0,
+        size: std::mem::size_of::<Block>() as u64,
+    };
+
+    fn mic_completion_block() -> &'static Block {
+        use std::sync::atomic::{AtomicPtr, Ordering};
+        static BLOCK: AtomicPtr<Block> = AtomicPtr::new(std::ptr::null_mut());
+        let mut ptr = BLOCK.load(Ordering::Acquire);
+        if ptr.is_null() {
+            let leaked = Box::leak(Box::new(Block {
+                isa: &raw const _NSConcreteStackBlock as *const c_void,
+                flags: 0,
+                reserved: 0,
+                invoke: mic_prompt_completion,
+                descriptor: &raw const MIC_DESCRIPTOR,
+            }));
+            match BLOCK.compare_exchange(
+                std::ptr::null_mut(),
+                leaked,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => ptr = leaked,
+                Err(existing) => {
+                    // Another thread created it; drop our leak by forgetting it.
+                    ptr = existing;
+                }
+            }
         }
+        unsafe { &*ptr }
     }
 
     fn ns_string(text: &[u8]) -> Id {
@@ -173,11 +192,12 @@ mod imp {
             let request_sel = sel_registerName(c"requestAccessForMediaType:completionHandler:".as_ptr());
             let request_fn: unsafe extern "C" fn(Class, Sel, Id, *const Block) =
                 std::mem::transmute(objc_msgSend as *const ());
-            let block = mic_completion_block();
             MIC_PROMPT_DONE.store(false, Ordering::SeqCst);
             // Ask macOS for access without blocking the app's main thread.
             // The system shows its own prompt; the app refreshes permission state later.
-            request_fn(cls, request_sel, ns_string(AV_MEDIA_TYPE_AUDIO), &block);
+            // Use a static block so its memory stays valid after this function returns.
+            let block = mic_completion_block();
+            request_fn(cls, request_sel, ns_string(AV_MEDIA_TYPE_AUDIO), block);
             false
         }
     }
