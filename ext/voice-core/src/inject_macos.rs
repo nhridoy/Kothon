@@ -175,12 +175,10 @@ mod imp {
                 std::mem::transmute(objc_msgSend as *const ());
             let block = mic_completion_block();
             MIC_PROMPT_DONE.store(false, Ordering::SeqCst);
+            // Ask macOS for access without blocking the app's main thread.
+            // The system shows its own prompt; the app refreshes permission state later.
             request_fn(cls, request_sel, ns_string(AV_MEDIA_TYPE_AUDIO), &block);
-            let deadline = std::time::Instant::now() + Duration::from_secs(60);
-            while !MIC_PROMPT_DONE.load(Ordering::SeqCst) && std::time::Instant::now() < deadline {
-                std::thread::sleep(Duration::from_millis(25));
-            }
-            status_fn(cls, status_sel, ns_string(AV_MEDIA_TYPE_AUDIO)) == 3
+            false
         }
     }
 

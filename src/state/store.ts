@@ -314,6 +314,11 @@ export async function requestPermissions(): Promise<void> {
   try {
     const next = bridge.requestPermissions();
     permissions.set(next);
+    if (!next.microphone || !next.accessibility) {
+      for (const delay of [1000, 3000, 8000]) {
+        setTimeout(() => void refreshPermissions(), delay);
+      }
+    }
   } catch (err) {
     activeError.set(parseCoreError(err).message);
   }

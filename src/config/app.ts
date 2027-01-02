@@ -11,7 +11,7 @@ export const APP_CONFIG = {
   JNI_PKG: "com.binarytech.kothon.ime",
   UPDATER_BASE_URL: "https://updates.example.com/kothon",
   MODEL_CDN_BASE_URL: "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main",
-  APP_VERSION: "0.1.1",
+  APP_VERSION: "0.1.2",
   BUILD_NUMBER: 1,
   DEFAULT_HOTKEY: "mod+shift+space",
   DEFAULT_FREE_MODEL_ID: "en",
