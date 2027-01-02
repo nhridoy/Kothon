@@ -216,6 +216,21 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.12.0"
+      - name: Generate update manifest
+        env:
+          UPDATE_SECRET: ${{ secrets.UPDATE_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UPDATE_SECRET:-}" ]; then
+            echo "::warning::UPDATE_SECRET not set; skipping update manifest generation."
+            exit 0
+          fi
+          echo "$UPDATE_SECRET" | base64 -d > /tmp/update.secret
+          cd dist
+          nsh update-manifest *.tar.gz *.zip --key /tmp/update.secret || echo "::warning::update manifest generation failed"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name || inputs.tag }}

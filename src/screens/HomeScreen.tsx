@@ -132,12 +132,12 @@ export function HomeScreen() {
               <View class="flex-1 gap-0.5">
                 <Text class={`text-xs font-semibold ${T.textWarning}`}>
                   {!permissions().microphone
-                    ? "Microphone permission required"
+                    ? "Microphone access required"
                     : "Accessibility permission needed for typing"}
                 </Text>
                 <Text class={`text-xs ${T.textMuted}`}>
                   {!permissions().microphone
-                    ? "Allow microphone access so Kothon can transcribe speech offline."
+                    ? "Kothon listens through the microphone to transcribe speech. Audio stays on this device."
                     : "Allow Accessibility to type directly into other apps (clipboard fallback remains active)."}
                 </Text>
               </View>

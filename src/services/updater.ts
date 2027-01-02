@@ -68,7 +68,18 @@ export async function runUpdateCheck(
     }
 
     // 2. Fall back to full binary release check.
-    const update = await checkForUpdate();
+    let update: Awaited<ReturnType<typeof checkForUpdate>> = null;
+    try {
+      update = await checkForUpdate();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      // A missing update manifest (404) means no published update yet; not an error.
+      if (/\b404\b/.test(msg)) {
+        onStatus({ kind: "up-to-date", label: "You are up to date." });
+        return;
+      }
+      throw err;
+    }
     if (!update) {
       onStatus({ kind: "up-to-date", label: "You are up to date." });
       return;

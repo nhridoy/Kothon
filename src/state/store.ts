@@ -451,6 +451,14 @@ export async function initStore(): Promise<void> {
   launchAtStartup.set(await getLaunchAtLogin());
   refreshEntitlement();
   await refreshPermissions();
+  // Keep permission state in sync after the user grants access in the system
+  // prompt or in System Settings, even if the app stays open. Poll while any
+  // permission is still missing so the card disappears once access is granted.
+  setInterval(() => {
+    if (!permissions().microphone || !permissions().accessibility) {
+      void refreshPermissions();
+    }
+  }, 2000);
   await refreshModels();
 
   // Auto-download the default free language pack on first run.
@@ -970,7 +978,7 @@ export async function toggleDictation(): Promise<void> {
   if (phase === "idle") {
     await refreshPermissions();
     if (!permissions().microphone) {
-      activeError.set("Microphone permission is needed before recording.");
+      activeError.set("Microphone access is needed before dictating. Grant it in the permission card above.");
       return;
     }
     if (!activeModel()) {
